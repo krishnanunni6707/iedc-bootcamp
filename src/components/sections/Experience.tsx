@@ -53,30 +53,19 @@ export function Experience() {
         yTo={-130}
         rotateFrom={0}
         rotateTo={-10}
-        className="pointer-events-none absolute -left-14 top-20 z-20 w-32 opacity-90 sm:w-44 lg:w-52"
+        className="pointer-events-none absolute -left-8 top-8 z-20 w-20 opacity-85 sm:-left-12 sm:top-16 sm:w-36 lg:w-52"
       >
         <div data-scene-side={stageEnabled ? "left" : undefined}>
           <ArtImage name="marigolds" sizes="220px" className="w-full" />
         </div>
       </ParallaxBackground>
-      {/* Golden sunrise cloud horizon (`cloud.png`) & palace gate component placed naturally (not stretched full width) */}
-      <div aria-hidden="true" className="exp-backdrop pointer-events-none absolute inset-0 -z-0 overflow-hidden">
-        <div className="absolute inset-x-0 bottom-[2%] opacity-75 [mask-image:linear-gradient(to_top,#000_72%,transparent)]">
-          <ArtImage name="cloudHorizon" sizes="100vw" className="mx-auto w-[min(100vw,1560px)]" />
-        </div>
-        <div className="absolute inset-x-0 bottom-[4%] flex justify-center opacity-50 [mask-image:radial-gradient(ellipse_85%_80%_at_50%_60%,#000_58%,transparent_98%)]">
-          <div className="w-[min(92vw,1080px)]">
-            <ArtImage name="palaceGateWing" sizes="(min-width: 1024px) 1080px, 92vw" className="w-full" />
-          </div>
-        </div>
-      </div>
 
       <ParallaxBackground
         yFrom={30}
         yTo={-100}
         rotateFrom={0}
         rotateTo={8}
-        className="pointer-events-none absolute -right-12 bottom-16 z-20 w-36 opacity-90 sm:w-48 lg:w-56"
+        className="pointer-events-none absolute -right-7 bottom-6 z-20 w-24 opacity-85 sm:-right-12 sm:bottom-14 sm:w-44 lg:w-56"
       >
         <div className="exp-vine" data-scene-side={stageEnabled ? "right" : undefined}>
           <ArtImage name="lotusVine" sizes="220px" className="w-full" />
@@ -132,13 +121,17 @@ export function Experience() {
             eyebrow="What You'll Experience"
             title="Four Pillars of the Bootcamp"
             subtitle="Every day is crafted around learning by doing — guided by mentors, fuelled by challenges and celebrated with a community of makers."
-            className={stageEnabled ? "[&_.sh-title]:lg:text-[clamp(2rem,4vw,3.4rem)] [&_.sh-sub]:mt-3" : undefined}
+            className={
+              stageEnabled
+                ? "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.4rem)] [&_.sh-sub]:mt-3 [&_.sh-sub]:max-md:mt-1.5 [&_.sh-sub]:max-md:text-xs [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-7"
+                : undefined
+            }
           />
           <div
             className={cn(
               "exp-grid relative z-10 grid",
               stageEnabled
-                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-5 max-md:mt-4 max-md:grid-cols-2 max-md:gap-2.5 [&_.exp-card>div]:max-md:px-3 [&_.exp-card>div]:max-md:pb-4 [&_.exp-card>div]:max-md:pt-5 [&_.exp-card_h3]:max-md:text-base [&_.exp-card_p]:max-md:mt-1.5 [&_.exp-card_p]:max-md:text-[11px] [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.rounded-full]:max-md:h-11 [&_.exp-card_span.rounded-full]:max-md:w-11"
+                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-5 max-md:mt-3.5 max-md:grid-cols-2 max-md:gap-2 [&_.exp-card>div]:max-md:px-2.5 [&_.exp-card>div]:max-md:pb-3.5 [&_.exp-card>div]:max-md:pt-4 [&_.exp-card_h3]:max-md:text-[0.95rem] [&_.exp-card_p]:max-md:mt-1 [&_.exp-card_p]:max-md:text-[10.5px] [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.rounded-full]:max-md:mb-2 [&_.exp-card_span.rounded-full]:max-md:h-10 [&_.exp-card_span.rounded-full]:max-md:w-10"
                 : "mt-16 gap-7 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6",
             )}
           >

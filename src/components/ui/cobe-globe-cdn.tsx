@@ -292,16 +292,16 @@ export function GlobeCdn({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-3.5 rounded-full border-2 border-gold-deep/65 shadow-[0_24px_48px_-16px_rgba(72,24,10,0.45),inset_0_0_24px_rgba(213,139,19,0.22)]"
+            className="pointer-events-none absolute -inset-2.5 rounded-full border-2 border-gold-deep/65 shadow-[0_24px_48px_-16px_rgba(72,24,10,0.45),inset_0_0_24px_rgba(213,139,19,0.22)] sm:-inset-3.5"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-1.5 rounded-full border border-maroon/25"
+            className="pointer-events-none absolute -inset-1 rounded-full border border-maroon/25 sm:-inset-1.5"
           />
           <svg
             aria-hidden="true"
             viewBox="0 0 400 400"
-            className="pointer-events-none absolute -inset-5 h-[calc(100%+2.5rem)] w-[calc(100%+2.5rem)]"
+            className="pointer-events-none absolute -inset-3.5 h-[calc(100%+1.75rem)] w-[calc(100%+1.75rem)] sm:-inset-5 sm:h-[calc(100%+2.5rem)] sm:w-[calc(100%+2.5rem)]"
           >
             <circle
               cx="200"
@@ -419,7 +419,7 @@ export function GlobeCdn({
                 type="button"
                 onClick={() => onMarkerSelect(m.id)}
                 className={cn(
-                  "cursor-pointer rounded-full border px-2.5 py-0.5 font-accent text-[0.64rem] font-bold tracking-[0.07em] whitespace-nowrap uppercase shadow-[0_4px_12px_rgba(62,20,8,0.34)] transition-transform hover:scale-105",
+                  "cursor-pointer rounded-full border px-2.5 py-0.5 font-accent text-[0.64rem] font-bold tracking-[0.07em] whitespace-nowrap uppercase shadow-[0_4px_12px_rgba(62,20,8,0.34)] transition-transform hover:scale-105 max-sm:px-1.5 max-sm:py-[1px] max-sm:text-[0.52rem]",
                   isVintage
                     ? isActive
                       ? "border-[#F9B900] bg-[#800D12] text-[#FFE46E] scale-110 ring-1 ring-[#F9B900]/60"

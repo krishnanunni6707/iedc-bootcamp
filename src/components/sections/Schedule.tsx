@@ -81,17 +81,20 @@ export function Schedule() {
       <div aria-hidden="true" className="pattern-jaali pointer-events-none absolute inset-0 opacity-25" />
 
       {/* 3-Column Stage: Left Title + Mascot | Center Enlarged Old-Map Globe | Right Event Card */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(220px,290px)_1fr_minmax(270px,330px)] lg:gap-5 xl:gap-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-3 px-5 sm:gap-5 sm:px-8 lg:grid-cols-[minmax(220px,290px)_1fr_minmax(270px,330px)] lg:gap-5 xl:gap-8">
         {/* Left: Section Heading, Intro & Pointing Mascot safely below text */}
-        <div className="relative z-20 flex flex-col items-start text-left">
+        <div className="relative z-20 flex flex-col items-center text-center lg:items-start lg:text-left">
           <SectionHeading
             id="schedule-title"
             eyebrow="Event Schedule"
             title="The Royal Itinerary"
             align="left"
-            className={cn("z-10", stageEnabled && "[&_.sh-title]:lg:text-[clamp(1.95rem,3vw,2.9rem)]")}
+            className={cn(
+              "z-10 max-lg:text-center [&_.sh-divider]:max-lg:mx-auto [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-title]:max-md:text-[1.7rem]",
+              stageEnabled && "[&_.sh-title]:lg:text-[clamp(1.95rem,3vw,2.9rem)]",
+            )}
           />
-          <p className="sh-sub mt-3 max-w-xs text-xs leading-relaxed text-ink-soft sm:text-sm lg:text-[0.95rem]">
+          <p className="sh-sub mt-3 max-w-xs text-xs leading-relaxed text-ink-soft sm:text-sm max-md:mt-1.5 lg:text-[0.95rem]">
             Drag the antique globe or select any pinned landmark to explore all 12 bootcamp events.
           </p>
           <div data-scene-side={stageEnabled ? "left" : undefined} className="mt-7 hidden pb-6 lg:block">
@@ -108,7 +111,7 @@ export function Schedule() {
         </div>
 
         {/* Center: Enlarged Full-Height Antique Cartographic Globe */}
-        <div className="schedule-globe-panel relative z-10 flex items-center justify-center py-2">
+        <div className="schedule-globe-panel relative z-10 flex items-center justify-center py-1 lg:py-2">
           <GlobeCdn
             variant="vintage"
             markers={EVENT_MARKERS}
@@ -118,7 +121,7 @@ export function Schedule() {
             focusLocation={focusCoords}
             onMarkerSelect={handleMarkerSelect}
             showArcBadges={false}
-            className="w-[min(80vw,42svh,340px)] sm:w-[min(64vw,48svh,440px)] lg:w-[min(47vw,78svh,700px)]"
+            className="w-[min(68vw,34svh,290px)] sm:w-[min(56vw,42svh,390px)] lg:w-[min(47vw,78svh,700px)]"
           />
         </div>
 
@@ -127,42 +130,42 @@ export function Schedule() {
           data-scene-side={stageEnabled ? "right" : undefined}
           className="schedule-event-card relative z-20 mx-auto w-full max-w-md lg:max-w-none"
         >
-          <div className="bg-cream-paper/95 rounded-3xl border-2 border-gold-deep/75 p-5 shadow-[0_24px_48px_-16px_rgba(87,5,11,0.45),inset_0_0_24px_rgba(249,185,0,0.08)] backdrop-blur-md sm:p-6">
-            <div className="flex items-center justify-between gap-2 border-b border-gold-deep/30 pb-3">
-              <span className="inline-flex items-center gap-1.5 font-accent text-[0.68rem] font-bold tracking-[0.2em] text-terracotta uppercase">
-                <Compass size={13} aria-hidden="true" />
+          <div className="bg-cream-paper/95 rounded-2xl border-2 border-gold-deep/75 p-3.5 shadow-[0_24px_48px_-16px_rgba(87,5,11,0.45),inset_0_0_24px_rgba(249,185,0,0.08)] backdrop-blur-md sm:rounded-3xl sm:p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-gold-deep/30 pb-2 sm:pb-3">
+              <span className="inline-flex items-center gap-1.5 font-accent text-[0.62rem] font-bold tracking-[0.2em] text-terracotta uppercase sm:text-[0.68rem]">
+                <Compass size={12} aria-hidden="true" />
                 {activeItem.day} · {activeItem.time}
               </span>
-              <span className="rounded-full border border-gold-deep/45 bg-cream px-2.5 py-0.5 font-accent text-[0.65rem] font-bold tracking-wider text-maroon">
+              <span className="rounded-full border border-gold-deep/45 bg-cream px-2 py-0.5 font-accent text-[0.62rem] font-bold tracking-wider text-maroon sm:px-2.5 sm:text-[0.65rem]">
                 {activeIdx + 1} / {items.length}
               </span>
             </div>
 
-            <div className="mt-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-maroon/10 px-3 py-1 font-accent text-[0.64rem] font-bold tracking-[0.16em] text-maroon uppercase">
+            <div className="mt-2.5 sm:mt-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-maroon/10 px-2.5 py-0.5 font-accent text-[0.6rem] font-bold tracking-[0.16em] text-maroon uppercase sm:px-3 sm:py-1 sm:text-[0.64rem]">
                 <MapPin size={11} className="text-terracotta" aria-hidden="true" />
                 {activeItem.region}
               </span>
-              <h3 className="mt-3 font-heading text-2xl leading-snug text-maroon sm:text-[1.65rem]">
+              <h3 className="mt-1.5 font-heading text-lg leading-snug text-maroon sm:mt-3 sm:text-2xl lg:text-[1.65rem]">
                 {activeItem.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft sm:mt-2.5 sm:line-clamp-none sm:text-[0.95rem]">
                 {activeItem.description}
               </p>
             </div>
 
             {/* Navigation Arrows & Landmark Dots */}
-            <div className="mt-5 flex items-center justify-between gap-3 border-t border-gold-deep/30 pt-4">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-gold-deep/30 pt-2.5 sm:mt-5 sm:gap-3 sm:pt-4">
               <button
                 type="button"
                 aria-label="Previous event on globe"
                 onClick={() => selectEvent(activeIdx - 1)}
-                className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-gold-deep/65 bg-cream text-maroon transition hover:border-gold hover:bg-maroon hover:text-gold"
+                className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-gold-deep/65 bg-cream text-maroon transition hover:border-gold hover:bg-maroon hover:text-gold sm:h-9 sm:w-9"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={15} />
               </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Select event stop">
+              <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5" role="tablist" aria-label="Select event stop">
                 {items.map((it, idx) => {
                   const isCurrent = idx === activeIdx;
                   return (

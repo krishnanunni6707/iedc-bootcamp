@@ -128,14 +128,14 @@ export function About() {
       <div
         className={cn(
           "about-banner-wrap relative shrink-0 overflow-hidden",
-          stageEnabled ? "pt-[calc(var(--nav-h)+6px)] pb-5" : "mb-10 sm:mb-14 pb-6",
+          stageEnabled ? "pt-[calc(var(--nav-h)+4px)] pb-5 max-md:pb-2.5" : "mb-10 sm:mb-14 pb-6",
         )}
       >
         <div
           aria-hidden="true"
           className="bg-maroon-silk pointer-events-none absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,#000_68%,transparent)]"
         />
-        <p className="about-banner mx-auto max-w-2xl px-6 text-center font-accent text-xs font-bold tracking-[0.5em] text-gold/90">
+        <p className="about-banner mx-auto max-w-2xl px-4 text-center font-accent text-xs font-bold tracking-[0.5em] text-gold/90 max-md:text-[0.62rem] max-md:tracking-[0.28em]">
           ✦ ENTER THE COURT OF INNOVATION ✦
         </p>
       </div>
@@ -154,7 +154,7 @@ export function About() {
         />
       </div>
 
-      <div className={cn("about-panel bg-parchment relative", stageEnabled && "flex flex-1 items-center")}>
+      <div className={cn("about-panel bg-parchment relative", stageEnabled && "flex min-h-0 flex-1 items-start overflow-hidden md:items-center")}>
         <div className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40 [mask-image:linear-gradient(#000,transparent)]" />
         {/* Royal camel companion on the desert dune floor */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -178,7 +178,7 @@ export function About() {
           className={cn(
             "mx-auto grid max-w-7xl px-5 sm:px-8",
             stageEnabled
-              ? "items-center gap-3 py-2 md:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:py-4"
+              ? "items-center gap-3 py-2 max-md:gap-2.5 max-md:pb-12 md:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:py-4"
               : "gap-14 pb-24 pt-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:pt-28",
           )}
         >
@@ -206,7 +206,7 @@ export function About() {
               }}
               className={cn(
                 "about-window pointer-events-auto group/mascot relative flex cursor-pointer flex-col items-center select-none focus-visible:outline-none",
-                stageEnabled ? "w-[min(56vw,220px)] sm:w-[240px] md:w-[270px] xl:w-[310px]" : "w-[min(70vw,340px)]",
+                stageEnabled ? "w-[min(42vw,165px)] sm:w-[220px] md:w-[270px] xl:w-[310px]" : "w-[min(70vw,340px)]",
               )}
             >
               {/* Soft golden aureole radial glow expanding warmly on hover */}

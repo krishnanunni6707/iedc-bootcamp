@@ -35,21 +35,27 @@ export function Venue() {
       aria-labelledby="venue-title"
       className={cn(
         "bg-cream-paper relative overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-16 pt-[var(--nav-h)]" : "pb-[clamp(120px,15vw,270px)] pt-24 sm:pt-32",
+        stageEnabled ? "flex h-full flex-col justify-center pb-14 pt-[var(--nav-h)] sm:pb-16" : "pb-[clamp(120px,15vw,270px)] pt-24 sm:pt-32",
       )}
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-8 px-5 sm:px-8 md:grid-cols-2 lg:gap-16">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-4 px-5 sm:gap-8 sm:px-8 md:grid-cols-2 lg:gap-16">
         <div
           data-scene-side={stageEnabled ? "left" : undefined}
           className={cn("venue-info", !stageEnabled && "lg:sticky lg:top-14 lg:self-start")}
         >
-          <SectionHeading id="venue-title" eyebrow="The Venue" title={venue.name} align="left" />
-          <p className="venue-address mt-5 flex items-start gap-3 text-base font-medium text-burgundy sm:text-lg max-md:mt-3 max-md:text-sm">
-            <MapPin className="mt-1 shrink-0 text-terracotta" size={20} aria-hidden="true" />
+          <SectionHeading
+            id="venue-title"
+            eyebrow="The Venue"
+            title={venue.name}
+            align="left"
+            className={cn(stageEnabled && "[&_.sh-title]:max-md:text-[1.75rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
+          />
+          <p className="venue-address mt-5 flex items-start gap-2.5 text-base font-medium text-burgundy sm:gap-3 sm:text-lg max-md:mt-2.5 max-md:text-xs">
+            <MapPin className="mt-0.5 shrink-0 text-terracotta sm:mt-1" size={18} aria-hidden="true" />
             {venue.address}
           </p>
           <p className="venue-desc mt-3 leading-relaxed text-ink-soft max-md:mt-2 max-md:text-xs">{venue.description}</p>
-          <div className="venue-cta mt-6 max-md:mt-3">
+          <div className="venue-cta mt-6 max-md:mt-3.5">
             <ButtonLink href={venue.directionsUrl} target="_blank" rel="noopener noreferrer" variant="royal">
               Get Directions <Navigation size={16} aria-hidden="true" />
             </ButtonLink>
@@ -63,7 +69,7 @@ export function Venue() {
         </div>
       </div>
       {/* fort wall along the bottom */}
-      <div aria-hidden="true" className="venue-skyline pointer-events-none absolute inset-x-0 -bottom-1 h-[clamp(90px,12.5vw,240px)]">
+      <div aria-hidden="true" className="venue-skyline pointer-events-none absolute inset-x-0 -bottom-1 h-[clamp(56px,11vw,220px)]">
         <Image src={artwork.fortWall.src} alt="" fill sizes="100vw" draggable={false} className="select-none object-cover object-[50%_100%] [mask-image:linear-gradient(to_bottom,#000_45%,transparent_100%)]" />
       </div>
     </section>

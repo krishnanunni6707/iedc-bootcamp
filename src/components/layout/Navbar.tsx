@@ -7,7 +7,6 @@ import { navLinks } from "@/data/navigation";
 import {
   DEFAULT_DOCK_THEME,
   FloatingDockDesktop,
-  FloatingDockMobile,
   type DockTheme,
   type FloatingDockItem,
 } from "@/components/ui/floating-dock";
@@ -48,7 +47,8 @@ const SILK_THEME: DockTheme = {
   progressEnd: "#F9B900",
   hubFill: "#F9B900",
   hubStroke: "#57050B",
-  itemIdleClass: "border-[#F9B900]/45 bg-[#62080E] text-[#FBEBD0] hover:border-[#FFE46E] hover:bg-[#800D12] hover:text-[#FFE46E]",
+  itemIdleClass:
+    "border-[#F9B900]/45 bg-[#62080E] text-[#FBEBD0] hover:border-[#FFE46E] hover:bg-[#800D12] hover:text-[#FFE46E]",
   itemActiveClass: "border-[#FFF3B8] bg-[#F9B900] text-[#57050B] shadow-[0_8px_18px_-4px_rgba(249,185,0,0.42)]",
   tooltipClass: "border-[#F9B900]/75 bg-[#57050B] text-[#FFE46E]",
   mobileButtonIdle: "bg-[#62080E] border-[#F9B900]/75 text-[#FFE46E]",
@@ -84,8 +84,20 @@ export function Navbar() {
   const revealed = useIntroDone();
   const { stageEnabled, activeId } = useSceneState();
   const [fallbackActiveId, setFallbackActiveId] = useState("home");
+  const [isMobile, setIsMobile] = useState(false);
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setIsMobile(mq.matches);
+      setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const cancelClose = useCallback(() => {
     if (closeTimer.current) {
@@ -153,16 +165,27 @@ export function Navbar() {
 
   if (!revealed) return null;
 
+  const tuckedOffset = isMobile ? 84 : 90;
+
   return (
     <>
-      {/* Desktop: always leaves ~58px outer crescent + curved progress rim visible; glides smoothly out on hover */}
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 hidden items-center md:flex">
+      {/* Touch backdrop closes the expanded mobile semi-circular disk cleanly when tapping outside */}
+      {isMobile && open && (
+        <div
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"
+        />
+      )}
+
+      {/* Unified Semi-Circular Disk Navbar: peeking crescent + progress rim at rest; glides out cleanly on hover (desktop) or tap (mobile) */}
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center">
         <motion.div
           initial={false}
-          animate={{ x: open ? 0 : 90 }}
+          animate={{ x: open ? 0 : tuckedOffset }}
           transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.85 }}
-          onPointerEnter={openNow}
-          onPointerLeave={scheduleClose}
+          onPointerEnter={isMobile ? undefined : openNow}
+          onPointerLeave={isMobile ? undefined : scheduleClose}
           onFocusCapture={openNow}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) scheduleClose();
@@ -172,20 +195,15 @@ export function Navbar() {
           <FloatingDockDesktop
             items={dockItems}
             orientation="semicircle"
+            compact={isMobile}
             activeHref={activeHref}
             theme={activeTheme}
             open={open}
+            onPeekClick={isMobile ? () => setOpen(true) : undefined}
+            onNavigate={isMobile ? () => setOpen(false) : undefined}
           />
         </motion.div>
       </div>
-
-      {/* Mobile: themed expandable FAB kept clear of bottom-right audio button */}
-      <FloatingDockMobile
-        items={dockItems}
-        activeHref={activeHref}
-        theme={activeTheme}
-        className="pointer-events-auto fixed bottom-20 right-5 z-50"
-      />
     </>
   );
 }

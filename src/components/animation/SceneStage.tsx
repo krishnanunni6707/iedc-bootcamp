@@ -737,9 +737,11 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
                 {
                   y: () => {
                     const container = flowTrack.parentElement ?? currLayer;
-                    const avail = container.clientHeight || window.innerHeight;
+                    const cs = window.getComputedStyle(container);
+                    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                    const avail = Math.max(200, (container.clientHeight || window.innerHeight) - padV);
                     const over = flowTrack.scrollHeight - avail;
-                    return over > 8 ? -(over + 28) : 0;
+                    return over > 8 ? -(over + 24) : 0;
                   },
                   ease: "power1.inOut",
                   duration: panD,
@@ -953,7 +955,10 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         resizeTimer = null;
-        if (Math.abs(window.innerWidth - lastWidth) > 8 || Math.abs(window.innerHeight - lastHeight) > 40) {
+        if (
+          Math.abs(window.innerWidth - lastWidth) > 12 ||
+          Math.abs(window.innerHeight - lastHeight) > (window.innerWidth < 768 ? 180 : 40)
+        ) {
           lastWidth = window.innerWidth;
           lastHeight = window.innerHeight;
           buildTimeline();

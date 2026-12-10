@@ -39,7 +39,7 @@ export function AmbientSoundButton() {
       aria-label={isOn ? "Turn off background sound" : "Turn on background sound"}
       title={isOn ? "Background sound: On" : "Background sound: Off"}
       className={cn(
-        "group fixed bottom-5 right-5 z-50 grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-gold-deep bg-cream/90 shadow-[0_12px_28px_-8px_rgba(87,5,11,0.58)] backdrop-blur-sm transition-all duration-300 ease-out hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon sm:bottom-6 sm:right-6",
+        "group fixed bottom-4 right-4 z-50 grid h-11 w-11 place-items-center overflow-hidden rounded-full border-2 border-gold-deep bg-cream/90 shadow-[0_12px_28px_-8px_rgba(87,5,11,0.58)] backdrop-blur-sm transition-all duration-300 ease-out hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon sm:bottom-6 sm:right-6 sm:h-12 sm:w-12",
       )}
     >
       {/* Inner recessed hairline ring */}

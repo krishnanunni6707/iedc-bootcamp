@@ -26,16 +26,16 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
           aria-controls={`${id}-panel`}
           id={`${id}-btn`}
           onClick={onToggle}
-          className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:gap-4 sm:px-6 sm:py-5"
         >
-          <span className="font-heading text-lg leading-snug text-maroon sm:text-xl">{q}</span>
+          <span className="font-heading text-base leading-snug text-maroon sm:text-xl">{q}</span>
           <motion.span
             animate={{ rotate: open ? 135 : 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 22 }}
-            className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 transition-colors", open ? "border-maroon bg-maroon text-gold" : "border-gold-deep/60 text-maroon")}
+            className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition-colors sm:h-9 sm:w-9", open ? "border-maroon bg-maroon text-gold" : "border-gold-deep/60 text-maroon")}
             aria-hidden="true"
           >
-            <Plus size={18} />
+            <Plus size={16} />
           </motion.span>
         </button>
       </h3>
@@ -51,7 +51,7 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <p className="px-5 pb-6 leading-relaxed text-ink-soft sm:px-6">{a}</p>
+            <p className="px-4 pb-4 text-xs leading-relaxed text-ink-soft sm:px-6 sm:pb-6 sm:text-base">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -90,7 +90,7 @@ export function FAQ() {
       </ParallaxBackground>
       <div
         data-flow-track={stageEnabled ? "faq" : undefined}
-        className="relative z-10 mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14"
+        className="relative z-10 mx-auto grid max-w-7xl gap-5 px-5 sm:gap-8 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14"
       >
         <div data-scene-side={stageEnabled ? "left" : undefined} className={cn(!stageEnabled && "lg:sticky lg:top-12 lg:self-start")}>
           <SectionHeading
@@ -99,6 +99,7 @@ export function FAQ() {
             title="Questions from the Court"
             subtitle="Everything you need to know before you arrive. Still curious? Reach out to us through the contact details below."
             align="left"
+            className="[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-sub]:max-md:mt-2 [&_.sh-sub]:max-md:text-xs"
           />
           <div className="mt-6 hidden items-end gap-4 lg:flex">
             <LampBracket className="shrink-0" />
@@ -111,7 +112,7 @@ export function FAQ() {
             />
           </div>
         </div>
-        <ul data-scene-side={stageEnabled ? "right" : undefined} className="faq-list space-y-3 pb-10">
+        <ul data-scene-side={stageEnabled ? "right" : undefined} className="faq-list space-y-2.5 pb-16 sm:space-y-3 sm:pb-10">
           {faqs.map((f, i) => (
             <FaqItem key={f.q} q={f.q} a={f.a} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
           ))}

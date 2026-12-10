@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { IconLayoutNavbarCollapse } from "@tabler/icons-react";
 import {
   AnimatePresence,
   MotionValue,
@@ -43,8 +42,10 @@ export const DEFAULT_DOCK_THEME: DockTheme = {
   progressEnd: "#800D12",
   hubFill: "#800D12",
   hubStroke: "#F9B900",
-  itemIdleClass: "border-[#B57514]/55 bg-[#FFF8E8] text-[#800D12] hover:border-[#F9B900] hover:bg-[#F9EBCE] hover:text-[#B95631]",
-  itemActiveClass: "border-[#F9B900] bg-[#800D12] text-[#FFE46E] shadow-[0_8px_18px_-4px_rgba(128,13,18,0.55),inset_0_0_0_1px_rgba(249,185,0,0.45)]",
+  itemIdleClass:
+    "border-[#B57514]/55 bg-[#FFF8E8] text-[#800D12] hover:border-[#F9B900] hover:bg-[#F9EBCE] hover:text-[#B95631]",
+  itemActiveClass:
+    "border-[#F9B900] bg-[#800D12] text-[#FFE46E] shadow-[0_8px_18px_-4px_rgba(128,13,18,0.55),inset_0_0_0_1px_rgba(249,185,0,0.45)]",
   tooltipClass: "border-[#B57514]/70 bg-[#FBF0D9] text-[#6B090E]",
   mobileButtonIdle: "bg-[#FBF0D9] border-[#B57514] text-[#800D12]",
   mobileButtonOpen: "border-[#F9B900] bg-[#800D12] text-[#FFE46E]",
@@ -53,132 +54,51 @@ export const DEFAULT_DOCK_THEME: DockTheme = {
 export const FloatingDock = ({
   items,
   desktopClassName,
-  mobileClassName,
-  orientation = "horizontal",
+  orientation = "semicircle",
   activeHref,
   theme = DEFAULT_DOCK_THEME,
   open = true,
-  scrollProgress = 0,
+  compact = false,
+  onNavigate,
+  onPeekClick,
 }: {
   items: FloatingDockItem[];
   desktopClassName?: string;
-  mobileClassName?: string;
   orientation?: "horizontal" | "vertical" | "semicircle";
   activeHref?: string;
   theme?: DockTheme;
   open?: boolean;
-  scrollProgress?: number;
+  compact?: boolean;
+  onNavigate?: () => void;
+  onPeekClick?: () => void;
 }) => {
   return (
-    <>
-      <FloatingDockDesktop
-        items={items}
-        className={desktopClassName}
-        orientation={orientation}
-        activeHref={activeHref}
-        theme={theme}
-        open={open}
-        scrollProgress={scrollProgress}
-      />
-      <FloatingDockMobile
-        items={items}
-        className={mobileClassName}
-        activeHref={activeHref}
-        theme={theme}
-      />
-    </>
+    <FloatingDockDisk
+      items={items}
+      className={desktopClassName}
+      orientation={orientation}
+      activeHref={activeHref}
+      theme={theme}
+      open={open}
+      compact={compact}
+      onNavigate={onNavigate}
+      onPeekClick={onPeekClick}
+    />
   );
 };
 
-export const FloatingDockMobile = ({
-  items,
-  className,
-  activeHref,
-  theme = DEFAULT_DOCK_THEME,
-}: {
-  items: FloatingDockItem[];
-  className?: string;
-  activeHref?: string;
-  theme?: DockTheme;
-}) => {
-  const [open, setOpen] = useState(false);
+export const FloatingDockDesktop = FloatingDockDisk;
 
-  return (
-    <div className={cn("relative block md:hidden", className)}>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            layoutId="floating-dock-mobile-nav"
-            className="absolute bottom-full right-0 mb-3 flex flex-col items-end gap-2.5"
-          >
-            {items.map((item, idx) => {
-              const isActive = activeHref === item.href;
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, x: 16, y: 8, scale: 0.9 }}
-                  animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    x: 16,
-                    y: 8,
-                    scale: 0.9,
-                    transition: { delay: idx * 0.04 },
-                  }}
-                  transition={{ delay: (items.length - 1 - idx) * 0.04 }}
-                >
-                  <a
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-label={item.title}
-                    aria-current={isActive ? "location" : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-full border px-3.5 py-2 shadow-[0_10px_24px_-8px_rgba(87,5,11,0.45)] backdrop-blur-md transition-colors duration-300",
-                      isActive ? theme.itemActiveClass : theme.itemIdleClass,
-                    )}
-                  >
-                    <span className="font-accent text-[0.65rem] font-bold tracking-[0.18em] uppercase">
-                      {item.title}
-                    </span>
-                    <span className="flex h-4 w-4 items-center justify-center">{item.icon}</span>
-                  </a>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        aria-expanded={open}
-        className={cn(
-          "flex h-12 w-12 items-center justify-center rounded-full border-2 shadow-[0_12px_28px_-8px_rgba(87,5,11,0.55)] backdrop-blur-sm transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon",
-          open ? theme.mobileButtonOpen : theme.mobileButtonIdle,
-        )}
-      >
-        <IconLayoutNavbarCollapse
-          className={cn("h-5 w-5 transition-transform duration-200", open && "rotate-180")}
-        />
-      </button>
-    </div>
-  );
-};
-
-const SEMI_RADIUS = 148; // 148px x 296px exact 180-degree semi-circular disk
-const SEMI_ARC_R = 92; // Orbit along which the nav medallions sit
-const PROGRESS_R = 140; // Outer crescent curve hugged by the live scroll progress line
-const PROGRESS_DEG_SPAN = 48; // +/-48 deg spans the crescent cleanly so the full progress curve remains visible even when tucked
-
-export const FloatingDockDesktop = ({
+function FloatingDockDisk({
   items,
   className,
   orientation = "horizontal",
   activeHref,
   theme = DEFAULT_DOCK_THEME,
   open = true,
-  scrollProgress = 0,
+  compact = false,
+  onNavigate,
+  onPeekClick,
 }: {
   items: FloatingDockItem[];
   className?: string;
@@ -186,18 +106,24 @@ export const FloatingDockDesktop = ({
   activeHref?: string;
   theme?: DockTheme;
   open?: boolean;
-  scrollProgress?: number;
-}) => {
+  compact?: boolean;
+  onNavigate?: () => void;
+  onPeekClick?: () => void;
+}) {
   const mouseX = useMotionValue(Infinity);
   const mouseY = useMotionValue(Infinity);
   const uid = useId().replace(/:/g, "");
   const isSemi = orientation === "semicircle";
   const isVertical = orientation === "vertical";
 
+  const semiRadius = compact ? 116 : 148;
+  const semiArcR = compact ? 70 : 92;
+  const progressR = compact ? 109 : 140;
+  const progressDegSpan = compact ? 40 : 48;
+
   const progressPathRef = useRef<SVGPathElement>(null);
   const progressDotRef = useRef<SVGCircleElement>(null);
 
-  // Sync live curved scroll-progress stroke & gem indicator along the outer disk rim at 60fps
   useEffect(() => {
     if (!isSemi) return;
     const updateProgressDom = (p: number) => {
@@ -206,9 +132,9 @@ export const FloatingDockDesktop = ({
         progressPathRef.current.style.strokeDashoffset = (1 - clamped).toFixed(4);
       }
       if (progressDotRef.current) {
-        const ang = ((-PROGRESS_DEG_SPAN + clamped * PROGRESS_DEG_SPAN * 2) * Math.PI) / 180;
-        const x = SEMI_RADIUS - PROGRESS_R * Math.cos(ang);
-        const y = SEMI_RADIUS + PROGRESS_R * Math.sin(ang);
+        const ang = ((-progressDegSpan + clamped * progressDegSpan * 2) * Math.PI) / 180;
+        const x = semiRadius - progressR * Math.cos(ang);
+        const y = semiRadius + progressR * Math.sin(ang);
         progressDotRef.current.setAttribute("cx", x.toFixed(2));
         progressDotRef.current.setAttribute("cy", y.toFixed(2));
       }
@@ -219,20 +145,14 @@ export const FloatingDockDesktop = ({
       updateProgressDom(window.scrollY / max);
     };
 
-    if (scrollProgress > 0) {
-      updateProgressDom(scrollProgress);
-    } else {
-      readDomScrollProgress();
-    }
-
-    const onScrollOrResize = () => readDomScrollProgress();
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    readDomScrollProgress();
+    window.addEventListener("scroll", readDomScrollProgress, { passive: true });
+    window.addEventListener("resize", readDomScrollProgress, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", readDomScrollProgress);
+      window.removeEventListener("resize", readDomScrollProgress);
     };
-  }, [isSemi, scrollProgress]);
+  }, [isSemi, progressDegSpan, progressR, semiRadius]);
 
   const handleMove = (e: React.MouseEvent<HTMLElement>) => {
     mouseX.set(e.clientX);
@@ -246,30 +166,30 @@ export const FloatingDockDesktop = ({
 
   if (isSemi) {
     const count = items.length;
-    const maxDeg = count > 1 ? 62 : 0;
+    const maxDeg = count > 1 ? (compact ? 60 : 62) : 0;
 
-    // Progress arc endpoints from top-left (-48 deg) sweeping counter-clockwise along the left rim to (+48 deg)
-    const startRad = (-PROGRESS_DEG_SPAN * Math.PI) / 180;
-    const endRad = (PROGRESS_DEG_SPAN * Math.PI) / 180;
-    const pStartX = SEMI_RADIUS - PROGRESS_R * Math.cos(startRad);
-    const pStartY = SEMI_RADIUS + PROGRESS_R * Math.sin(startRad);
-    const pEndX = SEMI_RADIUS - PROGRESS_R * Math.cos(endRad);
-    const pEndY = SEMI_RADIUS + PROGRESS_R * Math.sin(endRad);
-    const progressArcD = `M ${pStartX.toFixed(2)} ${pStartY.toFixed(2)} A ${PROGRESS_R} ${PROGRESS_R} 0 0 0 ${pEndX.toFixed(2)} ${pEndY.toFixed(2)}`;
+    const startRad = (-progressDegSpan * Math.PI) / 180;
+    const endRad = (progressDegSpan * Math.PI) / 180;
+    const pStartX = semiRadius - progressR * Math.cos(startRad);
+    const pStartY = semiRadius + progressR * Math.sin(startRad);
+    const pEndX = semiRadius - progressR * Math.cos(endRad);
+    const pEndY = semiRadius + progressR * Math.sin(endRad);
+    const progressArcD = `M ${pStartX.toFixed(2)} ${pStartY.toFixed(2)} A ${progressR} ${progressR} 0 0 0 ${pEndX.toFixed(2)} ${pEndY.toFixed(2)}`;
 
     return (
       <motion.nav
         aria-label="Primary"
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
+        onMouseMove={compact ? undefined : handleMove}
+        onMouseLeave={compact ? undefined : handleLeave}
+        onClick={!open && onPeekClick ? onPeekClick : undefined}
         className={cn(
-          "hidden rounded-l-full rounded-r-none border-y-2 border-l-2 border-r-0 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ease-out md:block",
+          "rounded-l-full rounded-r-none border-y-2 border-l-2 border-r-0 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ease-out",
           !className?.includes("fixed") && !className?.includes("absolute") && "relative",
           className,
         )}
         style={{
-          width: SEMI_RADIUS,
-          height: SEMI_RADIUS * 2,
+          width: semiRadius,
+          height: semiRadius * 2,
           backgroundColor: theme.diskBg,
           borderColor: theme.diskBorder,
           boxShadow: theme.diskGlow,
@@ -279,7 +199,7 @@ export const FloatingDockDesktop = ({
           {/* Astrolabe rings + curved outer-rim scroll progress arc */}
           <svg
             aria-hidden="true"
-            viewBox={`0 0 ${SEMI_RADIUS} ${SEMI_RADIUS * 2}`}
+            viewBox={`0 0 ${semiRadius} ${semiRadius * 2}`}
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
           >
             <defs>
@@ -289,15 +209,13 @@ export const FloatingDockDesktop = ({
               </linearGradient>
             </defs>
 
-            {/* Recessed full-curve progress track */}
             <path
               d={progressArcD}
               fill="none"
               stroke={theme.trackColor}
-              strokeWidth="3"
+              strokeWidth={compact ? "2.6" : "3"}
               strokeLinecap="round"
             />
-            {/* Active curved progress indicator */}
             <path
               ref={progressPathRef}
               d={progressArcD}
@@ -306,39 +224,37 @@ export const FloatingDockDesktop = ({
               strokeDashoffset={1}
               fill="none"
               stroke={`url(#dock-prog-${uid})`}
-              strokeWidth="3.2"
+              strokeWidth={compact ? "2.8" : "3.2"}
               strokeLinecap="round"
             />
-            {/* Live progress jewel gliding along the curve */}
             <circle
               ref={progressDotRef}
               cx={pStartX}
               cy={pStartY}
-              r="3.8"
+              r={compact ? "3.2" : "3.8"}
               fill={theme.progressStart}
               stroke={theme.hubFill}
               strokeWidth="1.4"
             />
 
-            {/* Inner orbit & royal center hub */}
             <path
-              d={`M ${SEMI_RADIUS} ${SEMI_RADIUS - SEMI_ARC_R} A ${SEMI_ARC_R} ${SEMI_ARC_R} 0 0 0 ${SEMI_RADIUS} ${SEMI_RADIUS + SEMI_ARC_R}`}
+              d={`M ${semiRadius} ${semiRadius - semiArcR} A ${semiArcR} ${semiArcR} 0 0 0 ${semiRadius} ${semiRadius + semiArcR}`}
               fill="none"
               stroke={theme.trackColor}
               strokeWidth="1.15"
               strokeDasharray="3 4"
             />
             <path
-              d={`M ${SEMI_RADIUS} ${SEMI_RADIUS - 34} A 34 34 0 0 0 ${SEMI_RADIUS} ${SEMI_RADIUS + 34}`}
+              d={`M ${semiRadius} ${semiRadius - (compact ? 26 : 34)} A ${compact ? 26 : 34} ${compact ? 26 : 34} 0 0 0 ${semiRadius} ${semiRadius + (compact ? 26 : 34)}`}
               fill="none"
               stroke={theme.diskBorder}
               strokeOpacity="0.45"
               strokeWidth="1.1"
             />
             <circle
-              cx={SEMI_RADIUS - 7}
-              cy={SEMI_RADIUS}
-              r="4.2"
+              cx={semiRadius - (compact ? 6 : 7)}
+              cy={semiRadius}
+              r={compact ? "3.5" : "4.2"}
               fill={theme.hubFill}
               stroke={theme.hubStroke}
               strokeWidth="1.4"
@@ -349,8 +265,8 @@ export const FloatingDockDesktop = ({
             const t = count > 1 ? idx / (count - 1) : 0.5;
             const deg = -maxDeg + t * maxDeg * 2;
             const rad = (deg * Math.PI) / 180;
-            const cx = SEMI_RADIUS - SEMI_ARC_R * Math.cos(rad);
-            const cy = SEMI_RADIUS + SEMI_ARC_R * Math.sin(rad);
+            const cx = semiRadius - semiArcR * Math.cos(rad);
+            const cy = semiRadius + semiArcR * Math.sin(rad);
 
             return (
               <motion.div
@@ -371,8 +287,11 @@ export const FloatingDockDesktop = ({
                   mouseX={mouseX}
                   mouseY={mouseY}
                   mode="2d"
+                  compact={compact}
+                  alwaysShowLabel={compact && open}
                   isActive={activeHref === item.href}
                   theme={theme}
+                  onSelect={onNavigate}
                   {...item}
                 />
               </motion.div>
@@ -391,8 +310,8 @@ export const FloatingDockDesktop = ({
       className={cn(
         "border-2 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500",
         isVertical
-          ? "hidden w-14 flex-col items-end justify-center gap-3 rounded-2xl py-3 pr-2.5 pl-2.5 md:flex"
-          : "mx-auto hidden h-16 items-end gap-4 rounded-2xl px-4 pb-3 md:flex",
+          ? "flex w-14 flex-col items-end justify-center gap-3 rounded-2xl py-3 pr-2.5 pl-2.5"
+          : "mx-auto flex h-16 items-end gap-4 rounded-2xl px-4 pb-3",
         className,
       )}
       style={{
@@ -407,21 +326,26 @@ export const FloatingDockDesktop = ({
           mouseX={mouseX}
           mouseY={mouseY}
           mode={isVertical ? "vertical" : "horizontal"}
+          compact={compact}
           isActive={activeHref === item.href}
           theme={theme}
+          onSelect={onNavigate}
           {...item}
         />
       ))}
     </motion.nav>
   );
-};
+}
 
 function IconContainer({
   mouseX,
   mouseY,
   mode,
+  compact = false,
+  alwaysShowLabel = false,
   isActive,
   theme,
+  onSelect,
   title,
   icon,
   href,
@@ -429,8 +353,11 @@ function IconContainer({
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
   mode: "horizontal" | "vertical" | "2d";
+  compact?: boolean;
+  alwaysShowLabel?: boolean;
   isActive: boolean;
   theme: DockTheme;
+  onSelect?: () => void;
   title: string;
   icon: React.ReactNode;
   href: string;
@@ -447,8 +374,8 @@ function IconContainer({
     return mode === "vertical" ? vy - cy : vx - cx;
   });
 
-  const baseSize = mode === "2d" ? 36 : 38;
-  const peakSize = mode === "2d" ? 54 : 62;
+  const baseSize = compact ? 31 : mode === "2d" ? 36 : 38;
+  const peakSize = compact ? 31 : mode === "2d" ? 54 : 62;
   const reach = mode === "2d" ? 115 : 140;
 
   const widthTransform = useTransform(
@@ -462,8 +389,8 @@ function IconContainer({
     mode === "2d" ? [peakSize, baseSize] : [baseSize, peakSize, baseSize],
   );
 
-  const baseIcon = mode === "2d" ? 17 : 18;
-  const peakIcon = mode === "2d" ? 25 : 28;
+  const baseIcon = compact ? 15 : mode === "2d" ? 17 : 18;
+  const peakIcon = compact ? 15 : mode === "2d" ? 25 : 28;
   const widthTransformIcon = useTransform(
     distance,
     mode === "2d" ? [0, reach] : [-reach, 0, reach],
@@ -483,12 +410,14 @@ function IconContainer({
 
   const [hovered, setHovered] = useState(false);
   const leftTooltip = mode === "2d" || mode === "vertical";
+  const showLabel = alwaysShowLabel || hovered;
 
   return (
     <a
       href={href}
       aria-label={title}
       aria-current={isActive ? "location" : undefined}
+      onClick={onSelect}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       className="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon"
@@ -496,23 +425,24 @@ function IconContainer({
       <motion.div
         ref={ref}
         style={{ width, height }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={compact ? undefined : () => setHovered(true)}
+        onMouseLeave={compact ? undefined : () => setHovered(false)}
         className={cn(
           "relative flex aspect-square items-center justify-center rounded-full border transition-colors duration-300",
           isActive ? theme.itemActiveClass : theme.itemIdleClass,
         )}
       >
         <AnimatePresence>
-          {hovered && (
+          {showLabel && (
             <motion.div
               initial={leftTooltip ? { opacity: 0, x: 8, y: "-50%" } : { opacity: 0, y: 10, x: "-50%" }}
               animate={leftTooltip ? { opacity: 1, x: 0, y: "-50%" } : { opacity: 1, y: 0, x: "-50%" }}
               exit={leftTooltip ? { opacity: 0, x: 4, y: "-50%" } : { opacity: 0, y: 2, x: "-50%" }}
               className={cn(
-                "pointer-events-none absolute z-10 w-fit rounded-full border px-3 py-1 font-accent text-[0.66rem] font-bold tracking-[0.18em] whitespace-pre uppercase shadow-[0_8px_20px_-6px_rgba(87,5,11,0.38)] transition-colors duration-300",
+                "pointer-events-none absolute z-10 w-fit rounded-full border font-accent font-bold whitespace-pre uppercase shadow-[0_8px_20px_-6px_rgba(87,5,11,0.38)] transition-colors duration-300",
+                compact ? "px-2.5 py-0.5 text-[0.58rem] tracking-[0.14em]" : "px-3 py-1 text-[0.66rem] tracking-[0.18em]",
                 theme.tooltipClass,
-                leftTooltip ? "right-full top-1/2 mr-3" : "-top-9 left-1/2",
+                leftTooltip ? (compact ? "right-full top-1/2 mr-2" : "right-full top-1/2 mr-3") : "-top-9 left-1/2",
               )}
             >
               {title}

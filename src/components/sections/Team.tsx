@@ -51,7 +51,7 @@ export function Team() {
           </div>
         ))}
       </div>
-      <div data-flow-track={stageEnabled ? "team" : undefined} className={cn("relative z-10 mx-auto max-w-6xl px-5 sm:px-8", stageEnabled && "pb-12 pt-6")}>
+      <div data-flow-track={stageEnabled ? "team" : undefined} className={cn("relative z-10 mx-auto max-w-6xl px-5 sm:px-8", stageEnabled && "pb-20 pt-4 sm:pb-12 sm:pt-6")}>
         <div className={cn("relative", !stageEnabled && "isolate z-30 pb-10 pt-3 lg:sticky lg:top-0")}>
           {!stageEnabled && (
             <div
@@ -68,28 +68,28 @@ export function Team() {
             id="team-title"
             eyebrow="Organising Team"
             title="The Keepers of the Court"
-            className="z-10"
+            className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />
         </div>
-        <p className="sh-sub mx-auto mt-1 max-w-2xl text-center text-base leading-relaxed text-ink-soft sm:text-lg">
+        <p className="sh-sub mx-auto mt-1 max-w-2xl text-center text-xs leading-relaxed text-ink-soft sm:text-base lg:text-lg">
           The faculty and student team bringing IEDC Bootcamp to life. Names and photos will be updated.
         </p>
-        <div className={cn(stageEnabled ? "mt-8 space-y-10" : "mt-14 space-y-16")}>
+        <div className={cn(stageEnabled ? "mt-5 space-y-7 sm:mt-8 sm:space-y-10" : "mt-14 space-y-16")}>
           {team.map((g) => (
             <div key={g.group} className="team-group">
               <div className="team-row-head flex items-center justify-center gap-4">
-                <span aria-hidden="true" className="h-px w-10 bg-gold-deep sm:w-20" />
-                <h3 className="team-label text-center font-accent text-sm font-bold tracking-[0.3em] text-terracotta uppercase">{g.group}</h3>
-                <span aria-hidden="true" className="h-px w-10 bg-gold-deep sm:w-20" />
+                <span aria-hidden="true" className="h-px w-8 bg-gold-deep sm:w-20" />
+                <h3 className="team-label text-center font-accent text-xs font-bold tracking-[0.26em] text-terracotta uppercase sm:text-sm sm:tracking-[0.3em]">{g.group}</h3>
+                <span aria-hidden="true" className="h-px w-8 bg-gold-deep sm:w-20" />
               </div>
-              <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-10">
+              <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-6 sm:mt-8 sm:gap-x-8 sm:gap-y-10">
                 {g.members.map((m, i) => (
-                  <li key={i} className="team-member group w-36 text-center sm:w-40">
+                  <li key={i} className="team-member group w-32 text-center sm:w-40">
                     <div className="transition-transform duration-500 group-hover:-translate-y-1.5">
                       <Portrait person={m} size="sm" />
                     </div>
-                    <p className="mt-4 font-heading text-lg leading-tight text-maroon">{m.name}</p>
-                    <p className="mt-1 text-xs font-medium tracking-wide text-ink-soft">{m.designation}</p>
+                    <p className="mt-2.5 font-heading text-base leading-tight text-maroon sm:mt-4 sm:text-lg">{m.name}</p>
+                    <p className="mt-1 text-[11px] font-medium tracking-wide text-ink-soft sm:text-xs">{m.designation}</p>
                   </li>
                 ))}
               </ul>

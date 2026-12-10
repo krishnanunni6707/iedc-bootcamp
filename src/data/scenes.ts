@@ -276,6 +276,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "register",
     navHref: "#register",
+    autoFlow: true,
     title: makeTitleConfig("#register-title", "#register .reg-badge", "#register .sh-divider"),
     groups: [
       {
@@ -422,6 +423,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "footer",
     navHref: "#footer",
+    autoFlow: true,
     groups: [
       {
         id: "skyline-title",

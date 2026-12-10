@@ -110,11 +110,11 @@ export function Speakers() {
 
       {/* clouds: the mascot leaning on a crescent cloud moon (left) and a plain crescent (right) up top, smaller drifting clouds below them */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className={cn("speakers-moons absolute inset-x-0", stageEnabled ? "top-14" : "top-0 lg:sticky lg:top-4")}>
-          <div data-scene-side={stageEnabled ? "left" : undefined} className="speakers-moon-l absolute" style={{ left: "max(2%, calc(8vw + 0.5rem))", top: "1.5rem", width: "min(15vw, 240px)", minWidth: 110 }}>
+        <div className={cn("speakers-moons absolute inset-x-0 max-md:opacity-75", stageEnabled ? "top-6 md:top-14" : "top-0 lg:sticky lg:top-4")}>
+          <div data-scene-side={stageEnabled ? "left" : undefined} className="speakers-moon-l absolute max-md:!left-2 max-md:!top-2 max-md:!w-[84px]" style={{ left: "max(2%, calc(8vw + 0.5rem))", top: "1.5rem", width: "min(15vw, 240px)", minWidth: 84 }}>
             <ArtImage name="moonMascot" sizes="240px" className="w-full" imgClassName="drop-shadow-[0_12px_16px_rgba(87,5,11,0.18)]" />
           </div>
-          <div data-scene-side={stageEnabled ? "right" : undefined} className="speakers-moon-r absolute" style={{ right: "max(2%, calc(10vw + 1rem))", top: "2rem", width: "min(16vw, 260px)", minWidth: 100 }}>
+          <div data-scene-side={stageEnabled ? "right" : undefined} className="speakers-moon-r absolute max-md:!right-2 max-md:!top-2 max-md:!w-[84px]" style={{ right: "max(2%, calc(10vw + 1rem))", top: "2rem", width: "min(16vw, 260px)", minWidth: 84 }}>
             <ArtImage name="cloud2" sizes="260px" className="w-full -scale-x-100" />
           </div>
         </div>
@@ -145,7 +145,7 @@ export function Speakers() {
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <ArtImage name="lotusBloom" sizes="140px" className={cn("speakers-lotus mx-auto", stageEnabled ? "mb-2 w-20 sm:w-24" : "-mt-2 mb-6 w-28 sm:w-32")} />
+        <ArtImage name="lotusBloom" sizes="140px" className={cn("speakers-lotus mx-auto", stageEnabled ? "mb-2 w-20 sm:w-24 max-md:mb-1 max-md:w-14" : "-mt-2 mb-6 w-28 sm:w-32")} />
         <div className={cn("relative", !stageEnabled && "isolate z-30 pb-10 pt-3 lg:sticky lg:top-0")}>
           {!stageEnabled && (
             <div
@@ -162,17 +162,17 @@ export function Speakers() {
             id="speakers-title"
             eyebrow="Speakers & Mentors"
             title="Voices of the Court"
-            className={cn("z-10", stageEnabled && "[&_.sh-title]:lg:text-[clamp(2rem,4vw,3.3rem)]")}
+            className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1 [&_.sh-divider]:max-md:h-6 [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.3rem)]")}
           />
         </div>
-        <p className={cn("sh-sub mx-auto max-w-2xl text-center leading-relaxed text-ink-soft", stageEnabled ? "mt-1.5 text-sm sm:text-base" : "mt-1 text-base sm:text-lg")}>
+        <p className={cn("sh-sub mx-auto max-w-2xl text-center leading-relaxed text-ink-soft", stageEnabled ? "mt-1.5 text-sm sm:text-base max-md:mt-1 max-md:text-xs max-md:line-clamp-2" : "mt-1 text-base sm:text-lg")}>
           Founders, engineers and mentors who will guide you through the bootcamp. Speaker details will be announced soon.
         </p>
         <ul
           className={cn(
             "speakers-grid relative z-10 grid",
             stageEnabled
-              ? "mt-6 gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-6 max-md:mt-4 max-md:grid-cols-2 max-md:gap-3"
+              ? "mt-6 gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-6 max-md:mt-3 max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-2.5"
               : "mt-16 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8",
           )}
         >
@@ -181,22 +181,22 @@ export function Speakers() {
               key={i}
               className="speaker-card group text-center"
             >
-              <div className={cn("transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2", stageEnabled && "mx-auto max-w-[140px] sm:max-w-[180px] lg:max-w-[200px]")}>
+              <div className={cn("transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2", stageEnabled && "mx-auto max-w-[92px] sm:max-w-[165px] lg:max-w-[200px]")}>
                 <Portrait person={s} />
               </div>
-              <h3 className={cn("font-heading text-maroon", stageEnabled ? "mt-3 text-xl" : "mt-6 text-2xl")}>{s.name}</h3>
-              <p className="mt-1 font-accent text-xs font-bold tracking-[0.18em] text-terracotta uppercase">{s.designation}</p>
-              {s.organization && <p className="mt-0.5 text-sm font-medium text-burgundy">{s.organization}</p>}
-              {s.bio && <p className={cn("mx-auto max-w-[260px] text-ink-soft", stageEnabled ? "mt-1.5 text-xs leading-snug" : "mt-3 text-sm leading-relaxed")}>{s.bio}</p>}
+              <h3 className={cn("font-heading text-maroon", stageEnabled ? "mt-3 text-xl max-md:mt-1.5 max-md:text-sm" : "mt-6 text-2xl")}>{s.name}</h3>
+              <p className="mt-1 font-accent text-xs font-bold tracking-[0.18em] text-terracotta uppercase max-md:mt-0.5 max-md:text-[0.6rem] max-md:tracking-[0.12em]">{s.designation}</p>
+              {s.organization && <p className="mt-0.5 text-sm font-medium text-burgundy max-md:text-[11px]">{s.organization}</p>}
+              {s.bio && <p className={cn("mx-auto max-w-[260px] text-ink-soft", stageEnabled ? "mt-1.5 text-xs leading-snug max-md:mt-0.5 max-md:line-clamp-2 max-md:text-[10.5px]" : "mt-3 text-sm leading-relaxed")}>{s.bio}</p>}
               {s.link && (
                 <a
                   href={s.link}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${s.name} on LinkedIn`}
-                  className="mt-4 inline-grid h-10 w-10 place-items-center rounded-full border-2 border-gold-deep/60 text-maroon transition hover:border-maroon hover:bg-maroon hover:text-gold"
+                  className="mt-4 inline-grid h-10 w-10 place-items-center rounded-full border-2 border-gold-deep/60 text-maroon transition hover:border-maroon hover:bg-maroon hover:text-gold max-md:mt-1.5 max-md:h-7 max-md:w-7"
                 >
-                  <LinkedinIcon width={17} height={17} />
+                  <LinkedinIcon width={14} height={14} />
                 </a>
               )}
             </li>

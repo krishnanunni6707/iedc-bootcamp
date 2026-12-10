@@ -47,7 +47,7 @@ export function Registration() {
       aria-labelledby="register-title"
       className={cn(
         "bg-maroon-silk relative isolate overflow-x-clip text-cream",
-        stageEnabled ? "flex h-full flex-col justify-center pb-8 pt-[calc(var(--nav-h)+12px)]" : "py-28 sm:py-36",
+        stageEnabled ? "flex h-full flex-col justify-start overflow-hidden pb-6 pt-[calc(var(--nav-h)+8px)] md:justify-center" : "py-28 sm:py-36",
       )}
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-10 -scale-y-100 sm:h-14">
@@ -56,8 +56,8 @@ export function Registration() {
       <Mandala className="reg-mandala pointer-events-none absolute -left-40 top-1/2 -z-10 h-[640px] w-[640px] -translate-y-1/2 opacity-20" color="#F9B900" />
       <Mandala className="reg-mandala pointer-events-none absolute -right-48 -top-20 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
 
-      <div className="relative mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <div className={cn("relative", stageEnabled ? "px-5 py-7 sm:px-10 sm:py-8" : "px-5 py-14 sm:px-14 sm:py-16")}>
+      <div data-flow-track={stageEnabled ? "register" : undefined} className="relative mx-auto w-full max-w-5xl px-5 sm:px-8">
+        <div className={cn("relative", stageEnabled ? "px-4 py-4 sm:px-10 sm:py-8" : "px-5 py-14 sm:px-14 sm:py-16")}>
           {/* ornamental gold frame */}
           <svg className="reg-frame pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
             <rect data-frame x="0.5" y="0.5" width="99" height="99" rx="3" fill="none" stroke="#F9B900" strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -69,14 +69,14 @@ export function Registration() {
             "left-0 bottom-0 -translate-x-1/2 translate-y-1/2",
             "right-0 bottom-0 translate-x-1/2 translate-y-1/2",
           ].map((pos) => (
-            <span key={pos} aria-hidden="true" className={cn("reg-corner absolute grid h-10 w-10 place-items-center", pos)}>
-              <span className="block h-6 w-6 rotate-45 border-2 border-gold bg-maroon shadow-[0_0_0_4px_#800D12]">
-                <span className="m-auto mt-[5px] block h-2 w-2 bg-gold" />
+            <span key={pos} aria-hidden="true" className={cn("reg-corner absolute grid h-8 w-8 place-items-center sm:h-10 sm:w-10", pos)}>
+              <span className="block h-5 w-5 rotate-45 border-2 border-gold bg-maroon shadow-[0_0_0_4px_#800D12] sm:h-6 sm:w-6">
+                <span className="m-auto mt-[4px] block h-1.5 w-1.5 bg-gold sm:mt-[5px] sm:h-2 sm:w-2" />
               </span>
             </span>
           ))}
 
-          <div className="grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
+          <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[auto_1fr] lg:gap-12">
             <div data-scene-side={stageEnabled ? "left" : undefined} className={cn("relative mx-auto", !stageEnabled && "lg:sticky lg:top-16 lg:self-start")}>
               <LottieAccent className="pointer-events-none absolute -inset-6 -z-10 opacity-45" />
               <AnimatedCharacter
@@ -85,41 +85,41 @@ export function Registration() {
                 sizes="(min-width: 1024px) 260px, 160px"
                 yFrom={26}
                 yTo={-20}
-                className={cn("mx-auto", stageEnabled ? "w-28 sm:w-36 lg:w-52" : "w-44 sm:w-52 lg:w-64 xl:w-72")}
+                className={cn("mx-auto", stageEnabled ? "w-20 sm:w-32 lg:w-52" : "w-44 sm:w-52 lg:w-64 xl:w-72")}
               />
             </div>
 
             <div data-scene-side={stageEnabled ? "right" : undefined} className="text-center lg:text-left">
-              <span className="reg-badge reg-reveal inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/50 px-4 py-1.5 font-accent text-xs font-bold tracking-[0.2em] uppercase">
+              <span className="reg-badge reg-reveal inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/50 px-3 py-1 font-accent text-[0.65rem] font-bold tracking-[0.2em] uppercase sm:px-4 sm:py-1.5 sm:text-xs">
                 <span className={cn("h-2 w-2 animate-pulse rounded-full", status.dot)} aria-hidden="true" />
                 {status.label}
               </span>
               <h2
                 id="register-title"
                 aria-label="Claim Your Seat in the Royal Court"
-                className="reg-reveal mt-6 font-heading text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-cream"
+                className="reg-reveal mt-3 font-heading text-[clamp(1.65rem,5vw,3.6rem)] leading-[1.06] text-cream sm:mt-6"
               >
                 <ScrollTextReveal text="Claim Your Seat in the" />{" "}
                 <span className="text-gold-gradient">
                   <ScrollTextReveal text="Royal Court" />
                 </span>
               </h2>
-              <OrnamentalDivider className="sh-divider reg-reveal mx-auto mt-4 lg:mx-0" light />
-              <p className="reg-desc reg-reveal mx-auto mt-5 max-w-xl leading-relaxed text-cream/85 lg:mx-0">
+              <OrnamentalDivider className="sh-divider reg-reveal mx-auto mt-2 h-6 sm:mt-4 sm:h-9 lg:mx-0" light />
+              <p className="reg-desc reg-reveal mx-auto mt-2 max-w-xl text-xs leading-relaxed text-cream/85 sm:mt-5 sm:text-base lg:mx-0">
                 Join a cohort of builders for an unforgettable bootcamp experience. {registration.statusNote}
               </p>
-              <ul className="reg-perks reg-reveal mx-auto mt-6 grid max-w-xl gap-2.5 text-left sm:grid-cols-2 lg:mx-0">
+              <ul className="reg-perks reg-reveal mx-auto mt-3 grid max-w-xl grid-cols-2 gap-x-3 gap-y-2 text-left text-[11.5px] sm:mt-6 sm:gap-2.5 sm:text-base lg:mx-0">
                 {registration.perks.map((p) => (
-                  <li key={p} className="flex items-center gap-3 text-cream/90">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold text-burgundy">
-                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                  <li key={p} className="flex items-start gap-2 text-cream/90 sm:items-center sm:gap-3">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-burgundy sm:mt-0 sm:h-6 sm:w-6">
+                      <Check size={12} strokeWidth={3} aria-hidden="true" />
                     </span>
-                    {p}
+                    <span className="leading-snug">{p}</span>
                   </li>
                 ))}
               </ul>
-              <p className="reg-fee reg-reveal mt-6 font-accent text-sm tracking-wider text-gold/90">{registration.fee}</p>
-              <div className="reg-cta reg-reveal mt-8 flex flex-col items-center gap-3 sm:flex-row lg:items-center">
+              <p className="reg-fee reg-reveal mt-3 font-accent text-xs tracking-wider text-gold/90 sm:mt-6 sm:text-sm">{registration.fee}</p>
+              <div className="reg-cta reg-reveal mt-4 flex flex-col items-center gap-2 sm:mt-8 sm:flex-row sm:gap-3 lg:items-center">
                 {url ? (
                   <ButtonLink href={url} target="_blank" rel="noopener noreferrer" variant="gold" className="shrink-0 whitespace-nowrap">
                     Register Now <ExternalLink size={16} aria-hidden="true" />

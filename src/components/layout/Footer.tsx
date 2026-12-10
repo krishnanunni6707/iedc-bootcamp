@@ -33,11 +33,15 @@ export function Footer() {
       ref={root}
       className={cn(
         "relative isolate overflow-hidden text-cream",
-        stageEnabled && "flex h-full flex-col justify-end bg-parchment/30 pt-[var(--nav-h)]",
+        stageEnabled && "h-full overflow-hidden bg-parchment/30 pt-[var(--nav-h)]",
       )}
     >
+      <div
+        data-flow-track={stageEnabled ? "footer" : undefined}
+        className={cn(stageEnabled && "flex min-h-full flex-col justify-end pb-12 sm:pb-0")}
+      >
       {/* painted fort panorama rising out of the parchment; its border band leads into the maroon footer */}
-      <div aria-hidden="true" className="relative -mb-px h-[clamp(96px,11vw,210px)] shrink-0 overflow-hidden">
+      <div aria-hidden="true" className="relative -mb-px h-[clamp(56px,10vw,210px)] shrink-0 overflow-hidden">
         <div className="footer-skyline absolute inset-0">
           <Image
             src={artwork.panorama.src}
@@ -49,25 +53,25 @@ export function Footer() {
           />
         </div>
       </div>
-      <div className={cn("bg-maroon-silk relative pt-6", stageEnabled ? "pb-6" : "pb-10")}>
+      <div className={cn("bg-maroon-silk relative pt-4 sm:pt-6", stageEnabled ? "pb-6" : "pb-10")}>
         <Mandala className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="footer-title text-center">
-            <TitleLogo className={cn("mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(65vw,320px)]" : "w-[min(80vw,420px)]")} />
-            <p className="mt-2 font-accent text-xs font-bold tracking-[0.45em] text-gold/90">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
-            <OrnamentalDivider className="mx-auto mt-3" light />
+            <TitleLogo className={cn("mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(56vw,230px)] sm:w-[min(65vw,320px)]" : "w-[min(80vw,420px)]")} />
+            <p className="mt-1.5 font-accent text-[0.62rem] font-bold tracking-[0.35em] text-gold/90 sm:mt-2 sm:text-xs sm:tracking-[0.45em]">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
+            <OrnamentalDivider className="mx-auto mt-1.5 h-6 sm:mt-3 sm:h-9" light />
           </div>
 
-          <div className={cn("grid lg:grid-cols-4", stageEnabled ? "mt-5 grid-cols-2 gap-5 sm:gap-6" : "mt-14 gap-10 sm:grid-cols-2")}>
+          <div className={cn("grid lg:grid-cols-4", stageEnabled ? "mt-4 grid-cols-2 gap-4 sm:mt-5 sm:gap-6" : "mt-14 gap-10 sm:grid-cols-2")}>
             <div className="footer-col">
-              <Logo light className="h-12" />
-              <p className="mt-4 text-sm leading-relaxed text-cream/75">
+              <Logo light className="h-9 sm:h-12" />
+              <p className="mt-2.5 text-xs leading-relaxed text-cream/75 sm:mt-4 sm:text-sm">
                 Innovation and Entrepreneurship Development Centre, {eventInfo.institution}.
               </p>
             </div>
             <nav className="footer-col" aria-label="Footer">
-              <h2 className="font-accent text-xs font-bold tracking-[0.3em] text-gold uppercase">Quick Links</h2>
-              <ul className="mt-4 space-y-2.5">
+              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Quick Links</h2>
+              <ul className="mt-2.5 space-y-1.5 text-xs sm:mt-4 sm:space-y-2.5 sm:text-base">
                 {[...navLinks, { label: "Register", href: "#register" }, { label: "Venue", href: "#venue" }].map((l) => (
                   <li key={l.href}>
                     <a href={l.href} className="text-cream/80 transition hover:text-gold">
@@ -78,25 +82,25 @@ export function Footer() {
               </ul>
             </nav>
             <div className="footer-col">
-              <h2 className="font-accent text-xs font-bold tracking-[0.3em] text-gold uppercase">Contact</h2>
-              <ul className="mt-4 space-y-3 text-sm text-cream/80">
-                <li className="flex gap-2.5">
-                  <Mail size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
-                  <a href={`mailto:${contact.email}`} className="hover:text-gold">{contact.email}</a>
+              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Contact</h2>
+              <ul className="mt-2.5 space-y-2 text-xs text-cream/80 sm:mt-4 sm:space-y-3 sm:text-sm">
+                <li className="flex min-w-0 gap-2 sm:gap-2.5">
+                  <Mail size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                  <a href={`mailto:${contact.email}`} className="break-all hover:text-gold sm:break-normal">{contact.email}</a>
                 </li>
-                <li className="flex gap-2.5">
-                  <Phone size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                <li className="flex gap-2 sm:gap-2.5">
+                  <Phone size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
                   <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gold">{contact.phone}</a>
                 </li>
-                <li className="flex gap-2.5">
-                  <MapPin size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
-                  {venue.address}
+                <li className="flex gap-2 sm:gap-2.5">
+                  <MapPin size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                  <span>{venue.address}</span>
                 </li>
               </ul>
             </div>
             <div className="footer-col">
-              <h2 className="font-accent text-xs font-bold tracking-[0.3em] text-gold uppercase">Follow</h2>
-              <ul className="mt-4 flex flex-wrap gap-3">
+              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Follow</h2>
+              <ul className="mt-2.5 flex flex-wrap gap-2 sm:mt-4 sm:gap-3">
                 {contact.socials.map((s) => {
                   const Icon = socialIcon[s.label];
                   return (
@@ -106,9 +110,9 @@ export function Footer() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={s.label}
-                        className="grid h-11 w-11 place-items-center rounded-full border-2 border-gold/50 text-gold transition hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-maroon"
+                        className="grid h-9 w-9 place-items-center rounded-full border-2 border-gold/50 text-gold transition hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-maroon sm:h-11 sm:w-11"
                       >
-                        {Icon && <Icon width={18} height={18} />}
+                        {Icon && <Icon width={16} height={16} />}
                       </a>
                     </li>
                   );
@@ -117,11 +121,12 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer-bottom mt-14 flex flex-col items-center justify-between gap-3 border-t border-gold/25 pt-6 text-xs text-cream/60 sm:flex-row">
+          <div className="footer-bottom mt-6 flex flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/60 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
             <p>© {eventInfo.organiser}. All rights reserved.</p>
             <p className="font-accent tracking-[0.2em]">CRAFTED WITH ROYAL CARE</p>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
