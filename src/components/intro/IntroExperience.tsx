@@ -41,6 +41,7 @@ export function IntroExperience() {
   const logoRef = useRef<HTMLDivElement>(null);
   const bloomRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const enterWrapRef = useRef<HTMLDivElement>(null);
   // Mutable bag of SVG nodes, filled by ref callbacks and read by the per-frame renderer
   const [els] = useState(createPortalEls);
   const [binder] = useState(() => bindPortalEls(els));
@@ -86,12 +87,24 @@ export function IntroExperience() {
     let tl: gsap.core.Timeline | null = null;
     const ctx = gsap.context(() => {}, rootRef);
 
+    const positionEnterCta = () => {
+      const wrap = enterWrapRef.current;
+      const tagline = rootRef.current?.querySelector<HTMLElement>(".intro-tagline");
+      if (!wrap || !tagline) return;
+      const r = tagline.getBoundingClientRect();
+      if (r.height > 0) {
+        const topPx = Math.min(window.innerHeight - 72, Math.round(r.bottom + 24));
+        wrap.style.top = `${topPx}px`;
+      }
+    };
+
     /* ---------- reduced motion: wait for "Enter", then calm cross-fade ---------- */
     if (prefersReducedMotion()) {
       tl = gsap.timeline();
       tl.from(".title-art, .intro-tagline", { opacity: 0, duration: 0.6, stagger: 0.15 });
       rootRef.current?.setAttribute("data-ready", "");
       requestAnimationFrame(() => {
+        positionEnterCta();
         const vp = viewport();
         const geo = measure();
         if (!geo) return;
@@ -245,6 +258,7 @@ export function IntroExperience() {
       };
 
       render();
+      positionEnterCta();
       gsap.set(rootRef.current, { visibility: "visible" });
 
       /* Phase 1 — Title screen paints in gold ink and holds until user clicks "Enter" */
@@ -394,7 +408,7 @@ export function IntroExperience() {
       {/* Lettering on the same plane as the wall */}
       <div
         ref={titleLayerRef}
-        className="absolute inset-0 flex origin-top-left items-center justify-center px-4"
+        className="absolute inset-0 flex origin-top-left items-center justify-center px-4 pb-20 sm:pb-24"
         aria-hidden="true"
       >
         <IntroTitle logoRef={logoRef} />
@@ -408,7 +422,11 @@ export function IntroExperience() {
       />
 
       {/* Interactive Enter CTA: enabled once all audio buffers are preloaded & decoded */}
-      <div className="intro-enter-wrap pointer-events-none fixed inset-x-0 bottom-[13vh] z-40 flex justify-center px-4 sm:bottom-[15vh]">
+      <div
+        ref={enterWrapRef}
+        className="intro-enter-wrap pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4"
+        style={{ top: "calc(50% + min(21vw, 212px, 27svh) + 28px)" }}
+      >
         <button
           type="button"
           onClick={() => enterFnRef.current()}

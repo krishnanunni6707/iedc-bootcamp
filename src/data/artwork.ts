@@ -55,6 +55,7 @@ export const artwork = {
   palaceCourtyard: { src: "/assets/palace/palace-courtyard.webp", width: 1024, height: 576 },
   palaceGateWing: { src: "/assets/palace/palace-gate-wing.webp", width: 1015, height: 576 },
   tharDunes: { src: "/assets/illustrations/thar-dunes-panoramic.webp", width: 1024, height: 438 },
+  campusMap: { src: "/assets/illustrations/campus-map.jpg", width: 1024, height: 576 },
 } as const;
 
 export type ArtworkName = keyof typeof artwork;

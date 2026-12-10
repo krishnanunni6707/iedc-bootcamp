@@ -188,7 +188,6 @@ export const SCENES: SceneConfig[] = [
   {
     id: "schedule",
     navHref: "#schedule",
-    hasFlow: true,
     title: makeTitleConfig("#schedule-title", "#schedule .sh-eyebrow", "#schedule .sh-divider"),
     groups: [
       {
@@ -197,6 +196,14 @@ export const SCENES: SceneConfig[] = [
         items: [
           { selector: "#schedule .sh-sub", from: "bottom", distance: 70 },
           { selector: "#schedule .mascot-idle", from: "top", kind: "mascotDrop" },
+        ],
+      },
+      {
+        id: "globe-stage",
+        weight: 1.1,
+        items: [
+          { selector: ".schedule-globe-panel", from: "bottom", distance: 95 },
+          { selector: ".schedule-event-card", from: "right", distance: 90 },
         ],
       },
     ],

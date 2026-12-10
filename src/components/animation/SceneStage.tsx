@@ -382,8 +382,8 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
           const bodyExitSpan = prevTitle ? exitD * 0.58 : exitD;
 
-          if (prevCfg.id === "schedule") {
-            // Schedule keeps flow scroll; exit bottom visible items first before title
+          if (prevCfg.hasFlow) {
+            // Flowing timeline exits visible tail items first before title
             const tlItems = Array.from(prevLayer.querySelectorAll<HTMLElement>(".tl-item"));
             const tailItems = tlItems.slice(Math.max(0, tlItems.length - 4));
             const tailEl = prevLayer.querySelector<HTMLElement>(".schedule-tail");

@@ -1,13 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Compass, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CalendarDays, CircleHelp, Compass, Home, ScrollText } from "lucide-react";
+import { motion } from "motion/react";
 import { navLinks } from "@/data/navigation";
-import { Logo } from "@/components/ui/Logo";
+import {
+  DEFAULT_DOCK_THEME,
+  FloatingDockDesktop,
+  FloatingDockMobile,
+  type DockTheme,
+  type FloatingDockItem,
+} from "@/components/ui/floating-dock";
 import { useIntroDone } from "@/hooks/useIntro";
 import { useSceneState } from "@/hooks/useSceneState";
-import { cn } from "@/lib/utils";
 
 /** Which nav item lights up for each section id */
 const sectionToNav: Record<string, string> = {
@@ -26,24 +31,61 @@ const sectionToNav: Record<string, string> = {
   footer: "#faq",
 };
 
-function Diamond() {
-  return <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-gold-deep/70" />;
+const navIconByHref: Record<string, ReactNode> = {
+  "#home": <Home className="h-full w-full" aria-hidden="true" />,
+  "#about": <ScrollText className="h-full w-full" aria-hidden="true" />,
+  "#events": <Compass className="h-full w-full" aria-hidden="true" />,
+  "#schedule": <CalendarDays className="h-full w-full" aria-hidden="true" />,
+  "#faq": <CircleHelp className="h-full w-full" aria-hidden="true" />,
+};
+
+const SILK_THEME: DockTheme = {
+  diskBg: "rgba(76, 8, 14, 0.90)",
+  diskBorder: "rgba(249, 185, 0, 0.72)",
+  diskGlow: "-12px 0 38px -10px rgba(34, 2, 5, 0.62), inset 10px 0 26px -14px rgba(249, 185, 0, 0.22)",
+  trackColor: "rgba(255, 240, 195, 0.22)",
+  progressStart: "#FFE675",
+  progressEnd: "#F9B900",
+  hubFill: "#F9B900",
+  hubStroke: "#57050B",
+  itemIdleClass: "border-[#F9B900]/45 bg-[#62080E] text-[#FBEBD0] hover:border-[#FFE46E] hover:bg-[#800D12] hover:text-[#FFE46E]",
+  itemActiveClass: "border-[#FFF3B8] bg-[#F9B900] text-[#57050B] shadow-[0_8px_18px_-4px_rgba(249,185,0,0.42)]",
+  tooltipClass: "border-[#F9B900]/75 bg-[#57050B] text-[#FFE46E]",
+  mobileButtonIdle: "bg-[#62080E] border-[#F9B900]/75 text-[#FFE46E]",
+  mobileButtonOpen: "border-[#FFF3B8] bg-[#F9B900] text-[#57050B]",
+};
+
+const SAND_THEME: DockTheme = {
+  ...DEFAULT_DOCK_THEME,
+  diskBg: "rgba(246, 227, 192, 0.90)",
+  diskBorder: "rgba(181, 117, 20, 0.74)",
+  trackColor: "rgba(128, 13, 18, 0.18)",
+  progressStart: "#D58B13",
+  progressEnd: "#800D12",
+};
+
+const HERO_THEME: DockTheme = {
+  ...DEFAULT_DOCK_THEME,
+  diskBg: "rgba(249, 229, 193, 0.86)",
+  diskBorder: "rgba(201, 133, 26, 0.72)",
+  trackColor: "rgba(128, 13, 18, 0.16)",
+  progressStart: "#F9B900",
+  progressEnd: "#9E1420",
+};
+
+function getThemeForSection(id: string): DockTheme {
+  if (id === "register" || id === "footer") return SILK_THEME;
+  if (id === "home") return HERO_THEME;
+  if (id === "about" || id === "schedule" || id === "venue") return SAND_THEME;
+  return DEFAULT_DOCK_THEME;
 }
 
 export function Navbar() {
   const revealed = useIntroDone();
   const { stageEnabled, activeId } = useSceneState();
-  const [fallbackActive, setFallbackActive] = useState("#home");
+  const [fallbackActiveId, setFallbackActiveId] = useState("home");
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoveringPanel = useRef(false);
-
-  const scheduleClose = useCallback(() => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => {
-      if (!hoveringPanel.current) setOpen(false);
-    }, 280);
-  }, []);
 
   const cancelClose = useCallback(() => {
     if (closeTimer.current) {
@@ -52,28 +94,29 @@ export function Navbar() {
     }
   }, []);
 
+  const openNow = useCallback(() => {
+    cancelClose();
+    setOpen(true);
+  }, [cancelClose]);
+
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      setOpen(false);
+    }, 220);
+  }, [cancelClose]);
+
   useEffect(() => {
     if (!revealed) return;
-    // Open side drawer naturally when the cursor approaches the right edge of the screen
-    const onMove = (e: MouseEvent) => {
-      if (e.clientX >= window.innerWidth - 36) {
-        cancelClose();
-        setOpen(true);
-      } else if (!hoveringPanel.current && e.clientX < window.innerWidth - 260) {
-        scheduleClose();
-      }
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("mousemove", onMove);
       window.removeEventListener("keydown", onKey);
       cancelClose();
     };
-  }, [revealed, cancelClose, scheduleClose]);
+  }, [revealed, cancelClose]);
 
   useEffect(() => {
     if (stageEnabled) return;
@@ -81,8 +124,7 @@ export function Navbar() {
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            const nav = sectionToNav[e.target.id];
-            if (nav !== undefined) setFallbackActive(nav);
+            setFallbackActiveId(e.target.id);
           }
         });
       },
@@ -95,117 +137,55 @@ export function Navbar() {
     return () => io.disconnect();
   }, [stageEnabled]);
 
-  const active = stageEnabled ? (sectionToNav[activeId] ?? "#home") : fallbackActive;
+  const currentSectionId = stageEnabled ? activeId : fallbackActiveId;
+  const activeHref = sectionToNav[currentSectionId] ?? "";
+  const activeTheme = useMemo(() => getThemeForSection(currentSectionId), [currentSectionId]);
+
+  const dockItems: FloatingDockItem[] = useMemo(
+    () =>
+      navLinks.map((l) => ({
+        title: l.label,
+        href: l.href,
+        icon: navIconByHref[l.href] ?? <Compass className="h-full w-full" aria-hidden="true" />,
+      })),
+    [],
+  );
 
   if (!revealed) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center">
-      {/* Ultra-slim, whisper-quiet right edge indicator / tap target (no constant bulky button) */}
-      {!open && (
-        <button
-          type="button"
-          aria-label="Open site navigation"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-          onMouseEnter={() => {
-            cancelClose();
-            setOpen(true);
+    <>
+      {/* Desktop: always leaves ~58px outer crescent + curved progress rim visible; glides smoothly out on hover */}
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 hidden items-center md:flex">
+        <motion.div
+          initial={false}
+          animate={{ x: open ? 0 : 90 }}
+          transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.85 }}
+          onPointerEnter={openNow}
+          onPointerLeave={scheduleClose}
+          onFocusCapture={openNow}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) scheduleClose();
           }}
-          onFocus={() => setOpen(true)}
-          className="pointer-events-auto group relative flex h-28 w-6 items-center justify-end pr-0.5 focus-visible:outline-none"
+          className="pointer-events-auto cursor-pointer"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-20 w-[5px] flex-col items-center justify-center gap-1.5 rounded-l-full bg-maroon/40 transition-all duration-300 group-hover:w-2 group-hover:bg-maroon/80 group-focus-visible:w-2 group-focus-visible:bg-maroon"
-          >
-            <span className="h-1 w-1 rounded-full bg-gold/80" />
-            <span className="h-3.5 w-[2px] rounded-full bg-gold" />
-            <span className="h-1 w-1 rounded-full bg-gold/80" />
-          </span>
-        </button>
-      )}
+          <FloatingDockDesktop
+            items={dockItems}
+            orientation="semicircle"
+            activeHref={activeHref}
+            theme={activeTheme}
+            open={open}
+          />
+        </motion.div>
+      </div>
 
-      {/* Slide-in Royal Side Navigation Rail */}
-      <AnimatePresence>
-        {open && (
-          <motion.aside
-            aria-label="Site navigation drawer"
-            initial={{ x: "105%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "105%", opacity: 0 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            onMouseEnter={() => {
-              hoveringPanel.current = true;
-              cancelClose();
-            }}
-            onMouseLeave={() => {
-              hoveringPanel.current = false;
-              scheduleClose();
-            }}
-            className="bg-cream-paper pointer-events-auto relative mr-2 flex w-60 flex-col rounded-3xl border-2 border-gold-deep/65 px-5 py-6 shadow-[0_24px_56px_-18px_rgba(87,5,11,0.55)] backdrop-blur-md sm:mr-3"
-          >
-            <div className="flex items-center justify-between border-b border-gold-deep/30 pb-4">
-              <a
-                href="#home"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-md"
-                aria-label="IEDC ASIET — back to top"
-              >
-                <Logo />
-              </a>
-              <button
-                type="button"
-                aria-label="Close navigation"
-                onClick={() => setOpen(false)}
-                className="grid h-8 w-8 place-items-center rounded-full border border-gold-deep/40 text-maroon transition hover:bg-maroon hover:text-gold"
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            <nav aria-label="Primary" className="mt-4">
-              <ul className="flex flex-col gap-1.5">
-                {navLinks.map((l, i) => {
-                  const isActive = active === l.href;
-                  return (
-                    <li key={l.href}>
-                      <a
-                        href={l.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={isActive ? "location" : undefined}
-                        className={cn(
-                          "relative isolate flex items-center justify-between rounded-full px-4 py-2.5 font-accent text-xs font-bold tracking-[0.18em] uppercase transition-colors",
-                          isActive ? "text-cream" : "text-maroon hover:bg-gold/15 hover:text-terracotta",
-                        )}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="side-nav-active"
-                            className="absolute inset-0 -z-10 rounded-full border border-gold bg-maroon shadow-[inset_0_0_0_2px_rgba(87,5,11,1),inset_0_0_0_3px_rgba(249,185,0,.45)]"
-                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          />
-                        )}
-                        <span className="flex items-center gap-2.5">
-                          <Compass size={13} className={cn(isActive ? "text-gold" : "text-terracotta/75")} aria-hidden="true" />
-                          {l.label}
-                        </span>
-                        {i > 0 && isActive && <Diamond />}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-
-            <div className="mt-5 flex items-center justify-center gap-2 border-t border-gold-deep/25 pt-3.5 font-accent text-[0.62rem] font-bold tracking-[0.28em] text-terracotta/85 uppercase">
-              <Diamond />
-              Royal Navigator
-              <Diamond />
-            </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
-    </div>
+      {/* Mobile: themed expandable FAB kept clear of bottom-right audio button */}
+      <FloatingDockMobile
+        items={dockItems}
+        activeHref={activeHref}
+        theme={activeTheme}
+        className="pointer-events-auto fixed bottom-20 right-5 z-50"
+      />
+    </>
   );
 }

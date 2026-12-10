@@ -1,78 +1,72 @@
 "use client";
 
-import { useRef } from "react";
-import { Clock } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useCallback, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Compass, MapPin } from "lucide-react";
+import { gsap } from "@/lib/gsap";
 import { drawStrokes } from "@/lib/animations";
 import { useSectionScroll } from "@/components/animation/ScrollController";
-import { useIntroDone } from "@/hooks/useIntro";
 import { useSceneState } from "@/hooks/useSceneState";
-import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { schedule } from "@/data/schedule";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedCharacter } from "@/components/animation/AnimatedCharacter";
-import { OrnamentLink, SideInstrument } from "@/components/illustrations/Instrument";
+import { GlobeCdn, type CdnArc, type CdnMarker } from "@/components/ui/cobe-globe-cdn";
 
-/* every day's items in one continuous list, so the cards keep alternating left / right */
-const items = schedule.flatMap((d) => d.items.map((it) => ({ ...it, key: `${d.day}-${it.time}` })));
+/* Flatten all days into sequential itinerary entries + old-world map coordinates */
+const items = schedule.flatMap((d, dIdx) =>
+  d.items.map((it, iIdx) => ({
+    ...it,
+    day: d.day,
+    key: `ev-${dIdx}-${iIdx}`,
+  })),
+);
+
+const EVENT_MARKERS: CdnMarker[] = items.map((it) => ({
+  id: it.key,
+  location: it.coords,
+  region: it.region,
+  title: it.title,
+  time: it.time,
+}));
+
+const EVENT_ARCS: CdnArc[] = items.slice(0, -1).map((it, idx) => ({
+  id: `ev-arc-${idx}`,
+  from: it.coords,
+  to: items[idx + 1].coords,
+}));
 
 export function Schedule() {
   const root = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLOListElement>(null);
-  const done = useIntroDone();
   const { stageEnabled } = useSceneState();
+
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [focusCoords, setFocusCoords] = useState<[number, number] | null>(items[0]?.coords ?? null);
+
+  const selectEvent = useCallback((idx: number) => {
+    const clamped = ((idx % items.length) + items.length) % items.length;
+    setActiveIdx(clamped);
+    // Fresh tuple triggers smooth rotation even when re-focusing after a manual globe drag
+    setFocusCoords([...items[clamped].coords]);
+  }, []);
+
+  const handleMarkerSelect = useCallback(
+    (id: string) => {
+      const idx = items.findIndex((it) => it.key === id);
+      if (idx >= 0) selectEvent(idx);
+    },
+    [selectEvent],
+  );
 
   useSectionScroll(root, ({ root: el }) => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none reverse" } });
     tl.from(".sh-eyebrow", { opacity: 0, y: 20, duration: 0.6 })
-      .from(".sh-sub", { opacity: 0, y: 20, duration: 0.7 }, "-=0.3");
+      .from(".sh-sub", { opacity: 0, y: 20, duration: 0.7 }, "-=0.3")
+      .from(".schedule-globe-panel", { opacity: 0, scale: 0.94, y: 28, duration: 0.9, ease: "power3.out" }, "-=0.35")
+      .from(".schedule-event-card", { opacity: 0, x: 40, duration: 0.8, ease: "power3.out" }, "-=0.55");
     drawStrokes(el.querySelector(".sh-divider")!, el, "top 92%");
-    gsap.fromTo(".schedule-tail", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".schedule-tail", start: "top 90%", end: "bottom 60%", scrub: true } });
   });
 
-  /* Timeline items (every day's items in one continuous timeline, no day labels) */
-  useGSAP(
-    () => {
-      const list = listRef.current;
-      if (!done || !list || stageEnabled) return;
-      const items = gsap.utils.toArray<HTMLElement>(".tl-item", list);
-      if (prefersReducedMotion()) {
-        items.forEach((i) => i.classList.add("is-active"));
-        return;
-      }
-      gsap.fromTo(
-        ".tl-fill",
-        { scaleY: 0 },
-        { scaleY: 1, ease: "none", scrollTrigger: { trigger: list, start: "top 65%", end: "bottom 55%", scrub: 0.4 } },
-      );
-      items.forEach((item, i) => {
-        const card = item.querySelector(".tl-card");
-        const time = item.querySelector(".tl-time");
-        const fromLeft = i % 2 === 0;
-        gsap.from(card, {
-          opacity: 0,
-          x: window.innerWidth >= 768 ? (fromLeft ? -70 : 70) : 40,
-          y: 20,
-          filter: "blur(4px)",
-          duration: 0.85,
-          delay: 0.16,
-          scrollTrigger: { trigger: item, start: "top 86%", toggleActions: "play none none reverse" },
-        });
-        if (time) gsap.from(time, { opacity: 0, y: 16, duration: 0.75, delay: 0.24, scrollTrigger: { trigger: item, start: "top 86%", toggleActions: "play none none reverse" } });
-        ScrollTrigger.create({
-          trigger: item,
-          start: "top 62%",
-          onEnter: () => item.classList.add("is-active"),
-          onLeaveBack: () => item.classList.remove("is-active"),
-        });
-      });
-      ScrollTrigger.refresh();
-    },
-    { scope: root, dependencies: [done, stageEnabled], revertOnUpdate: true },
-  );
-
-
+  const activeItem = items[activeIdx] ?? items[0];
 
   return (
     <section
@@ -81,120 +75,123 @@ export function Schedule() {
       aria-labelledby="schedule-title"
       className={cn(
         "bg-cream-paper relative overflow-x-clip",
-        stageEnabled ? "h-full overflow-hidden pt-[var(--nav-h)]" : "pb-10 pt-24 sm:pt-32",
+        stageEnabled ? "flex h-full flex-col justify-center overflow-hidden pb-6 pt-[var(--nav-h)]" : "pb-24 pt-24 sm:pt-32",
       )}
     >
       <div aria-hidden="true" className="pattern-jaali pointer-events-none absolute inset-0 opacity-25" />
-      <div data-flow-track={stageEnabled ? "schedule" : undefined} className={cn("relative mx-auto max-w-6xl px-5 sm:px-8", stageEnabled && "pb-16 pt-6")}>
-        <div className={cn("relative z-20 pb-8 pt-3", !stageEnabled && "lg:sticky lg:top-0")}>
-          {!stageEnabled && (
-            <div
-              aria-hidden="true"
-              className="bg-cream-paper pointer-events-none absolute -inset-x-6 -top-4 bottom-0 z-0"
-              style={{
-                backgroundColor: "#fbebd0",
-                WebkitMaskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)",
-                maskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)",
-              }}
-            />
-          )}
-          <div data-scene-side={stageEnabled ? "left" : undefined}>
-            <AnimatedCharacter
-              poses={["mascotPointing", "mascotThumbsUp"]}
-              lift={false}
-              xFrom={-12}
-              xTo={10}
-              yFrom={10}
-              yTo={-10}
-              className="absolute left-0 top-2 z-10 hidden w-28 lg:block xl:-left-6 xl:w-32"
-            />
-          </div>
+
+      {/* 3-Column Stage: Left Title + Mascot | Center Enlarged Old-Map Globe | Right Event Card */}
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(220px,290px)_1fr_minmax(270px,330px)] lg:gap-5 xl:gap-8">
+        {/* Left: Section Heading, Intro & Pointing Mascot safely below text */}
+        <div className="relative z-20 flex flex-col items-start text-left">
           <SectionHeading
             id="schedule-title"
             eyebrow="Event Schedule"
             title="The Royal Itinerary"
-            className="z-10"
+            align="left"
+            className={cn("z-10", stageEnabled && "[&_.sh-title]:lg:text-[clamp(1.95rem,3vw,2.9rem)]")}
+          />
+          <p className="sh-sub mt-3 max-w-xs text-xs leading-relaxed text-ink-soft sm:text-sm lg:text-[0.95rem]">
+            Drag the antique globe or select any pinned landmark to explore all 12 bootcamp events.
+          </p>
+          <div data-scene-side={stageEnabled ? "left" : undefined} className="mt-7 hidden pb-6 lg:block">
+            <AnimatedCharacter
+              poses={["mascotPointing", "mascotThumbsUp"]}
+              lift={false}
+              xFrom={-8}
+              xTo={8}
+              yFrom={6}
+              yTo={-6}
+              className="w-24 xl:w-28"
+            />
+          </div>
+        </div>
+
+        {/* Center: Enlarged Full-Height Antique Cartographic Globe */}
+        <div className="schedule-globe-panel relative z-10 flex items-center justify-center py-2">
+          <GlobeCdn
+            variant="vintage"
+            markers={EVENT_MARKERS}
+            arcs={EVENT_ARCS}
+            speed={0.002}
+            activeMarkerId={activeItem.key}
+            focusLocation={focusCoords}
+            onMarkerSelect={handleMarkerSelect}
+            showArcBadges={false}
+            className="w-[min(80vw,42svh,340px)] sm:w-[min(64vw,48svh,440px)] lg:w-[min(47vw,78svh,700px)]"
           />
         </div>
-        <p className="sh-sub mx-auto mt-1 max-w-2xl text-center text-base leading-relaxed text-ink-soft sm:text-lg">
-          A day-by-day journey from the welcome ceremony to the final pitches. Timings are placeholders and will be updated.
-        </p>
 
+        {/* Right: Active Event Card + Landmark Stepper */}
+        <div
+          data-scene-side={stageEnabled ? "right" : undefined}
+          className="schedule-event-card relative z-20 mx-auto w-full max-w-md lg:max-w-none"
+        >
+          <div className="bg-cream-paper/95 rounded-3xl border-2 border-gold-deep/75 p-5 shadow-[0_24px_48px_-16px_rgba(87,5,11,0.45),inset_0_0_24px_rgba(249,185,0,0.08)] backdrop-blur-md sm:p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-gold-deep/30 pb-3">
+              <span className="inline-flex items-center gap-1.5 font-accent text-[0.68rem] font-bold tracking-[0.2em] text-terracotta uppercase">
+                <Compass size={13} aria-hidden="true" />
+                {activeItem.day} · {activeItem.time}
+              </span>
+              <span className="rounded-full border border-gold-deep/45 bg-cream px-2.5 py-0.5 font-accent text-[0.65rem] font-bold tracking-wider text-maroon">
+                {activeIdx + 1} / {items.length}
+              </span>
+            </div>
 
-        <div className="relative mt-14">
-          {/* court instruments at the screen edges beside the timeline (xl screens), about one per screen;
-              ornamental gold chains link sitar to dhol (right) and tabla to harmonium (left) */}
-          <div data-scene-side={stageEnabled ? "left" : undefined} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[calc(50%-50vw)] top-0 hidden w-[calc(50vw-24rem)] xl:block">
-            <OrnamentLink top="calc(30% + 11vw)" bottom="calc(18% + 1rem)" />
-            <SideInstrument name="tabla" width="min(16vw,270px)" top="30%" className="absolute left-1/2 -translate-x-1/2" />
-            <SideInstrument name="harmonium" width="min(17vw,280px)" top="82%" className="absolute left-1/2 -translate-x-1/2" />
-          </div>
-          <div data-scene-side={stageEnabled ? "right" : undefined} aria-hidden="true" className="pointer-events-none absolute bottom-0 right-[calc(50%-50vw)] top-0 hidden w-[calc(50vw-24rem)] xl:block">
-            <OrnamentLink top="calc(2% + 26vw)" bottom="calc(44% + 1rem)" />
-            <SideInstrument name="sitar" width="min(17vw,270px)" tilt={-6} sizes="300px" top="2%" className="absolute left-1/2 -translate-x-1/2" />
-            <SideInstrument name="dhol" width="min(16vw,270px)" top="56%" className="absolute left-1/2 -translate-x-1/2" />
-          </div>
-          <ol ref={listRef} className="relative space-y-10 md:space-y-14 xl:mx-auto xl:max-w-3xl">
-            {/* golden spine */}
-            <span aria-hidden="true" className="absolute bottom-0 left-[19px] top-0 w-[3px] rounded-full bg-gold-deep/25 md:left-1/2 md:-ml-[1.5px]" />
-            <span
-              aria-hidden="true"
-              className="tl-fill absolute bottom-0 left-[19px] top-0 w-[3px] origin-top rounded-full bg-[linear-gradient(180deg,#F9B900,#D58B13)] shadow-[0_0_12px_rgba(249,185,0,.8)] md:left-1/2 md:-ml-[1.5px]"
-            />
-            {items.map((item, i) => {
-              const left = i % 2 === 0;
-              return (
-                <li key={item.key} className="tl-item group relative grid grid-cols-[40px_1fr] items-start gap-4 md:grid-cols-[1fr_56px_1fr] md:gap-6">
-                  {/* time (desktop: opposite side of the card — hidden until flow line hits this diamond) */}
-                  <div className={cn("hidden md:flex md:items-center md:pt-5", left ? "md:order-3 md:justify-start" : "md:order-1 md:justify-end")}>
-                    <span
+            <div className="mt-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-maroon/10 px-3 py-1 font-accent text-[0.64rem] font-bold tracking-[0.16em] text-maroon uppercase">
+                <MapPin size={11} className="text-terracotta" aria-hidden="true" />
+                {activeItem.region}
+              </span>
+              <h3 className="mt-3 font-heading text-2xl leading-snug text-maroon sm:text-[1.65rem]">
+                {activeItem.title}
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+                {activeItem.description}
+              </p>
+            </div>
+
+            {/* Navigation Arrows & Landmark Dots */}
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-gold-deep/30 pt-4">
+              <button
+                type="button"
+                aria-label="Previous event on globe"
+                onClick={() => selectEvent(activeIdx - 1)}
+                className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-gold-deep/65 bg-cream text-maroon transition hover:border-gold hover:bg-maroon hover:text-gold"
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Select event stop">
+                {items.map((it, idx) => {
+                  const isCurrent = idx === activeIdx;
+                  return (
+                    <button
+                      key={it.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      aria-label={`${it.day} ${it.time}: ${it.title}`}
+                      onClick={() => selectEvent(idx)}
                       className={cn(
-                        "tl-time inline-flex items-center gap-2 rounded-full border border-gold-deep/50 bg-cream px-4 py-1.5 font-accent text-sm font-bold tracking-wider text-burgundy transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                        stageEnabled &&
-                          (left
-                            ? "pointer-events-none -translate-x-5 scale-90 opacity-0 group-[.is-active]:pointer-events-auto group-[.is-active]:translate-x-0 group-[.is-active]:scale-100 group-[.is-active]:opacity-100"
-                            : "pointer-events-none translate-x-5 scale-90 opacity-0 group-[.is-active]:pointer-events-auto group-[.is-active]:translate-x-0 group-[.is-active]:scale-100 group-[.is-active]:opacity-100"),
+                        "h-2 cursor-pointer rounded-full transition-all duration-300",
+                        isCurrent ? "w-5 bg-maroon ring-1 ring-gold" : "w-2 bg-gold-deep/45 hover:bg-terracotta",
                       )}
-                    >
-                      <Clock size={15} className="text-terracotta" aria-hidden="true" />
-                      {item.time}
-                    </span>
-                  </div>
-                  {/* marker */}
-                  <div className="relative flex justify-center pt-5 md:order-2">
-                    <span
-                      aria-hidden="true"
-                      className="tl-diamond relative z-10 block h-5 w-5 rotate-45 border-[3px] border-gold-deep bg-maroon shadow-[0_0_0_4px_#FBEBD0] transition-all duration-500 group-[.is-active]:scale-125 group-[.is-active]:bg-gold group-[.is-active]:shadow-[0_0_0_4px_#FBEBD0,0_0_18px_4px_rgba(249,185,0,.7)]"
                     />
-                  </div>
-                  <div className={cn(left ? "md:order-1" : "md:order-3")}>
-                    <div
-                      className={cn(
-                        "tl-card relative rounded-2xl border-2 border-gold-deep/60 bg-cream p-5 shadow-[0_18px_40px_-28px_rgba(87,5,11,.8)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-[.is-active]:border-gold-deep sm:p-6",
-                        left ? "md:text-right" : "md:text-left",
-                        stageEnabled &&
-                          (left
-                            ? "pointer-events-none max-md:-translate-x-5 md:translate-x-8 scale-95 opacity-0 group-[.is-active]:pointer-events-auto group-[.is-active]:translate-x-0 group-[.is-active]:scale-100 group-[.is-active]:opacity-100"
-                            : "pointer-events-none -translate-x-8 scale-95 opacity-0 group-[.is-active]:pointer-events-auto group-[.is-active]:translate-x-0 group-[.is-active]:scale-100 group-[.is-active]:opacity-100"),
-                      )}
-                    >
-                      <span className="mb-2 inline-flex items-center gap-1.5 font-accent text-xs font-bold tracking-wider text-terracotta md:hidden">
-                        <Clock size={13} aria-hidden="true" />
-                        {item.time}
-                      </span>
-                      <h3 className="font-heading text-xl leading-snug text-maroon sm:text-2xl">{item.title}</h3>
-                      <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft">{item.description}</p>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                  );
+                })}
+              </div>
 
-        {/* the timeline flows on into the speakers section */}
-        <div aria-hidden="true" className="mt-12 flex justify-center">
-          <span className="schedule-tail block h-28 w-[3px] origin-top rounded-full bg-[linear-gradient(180deg,#D58B13,#F9B900)]" />
+              <button
+                type="button"
+                aria-label="Next event on globe"
+                onClick={() => selectEvent(activeIdx + 1)}
+                className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-gold-deep/65 bg-cream text-maroon transition hover:border-gold hover:bg-maroon hover:text-gold"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
