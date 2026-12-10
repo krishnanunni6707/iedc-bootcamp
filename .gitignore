@@ -1,0 +1,128 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+!.env.*.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+node_modules/
+.next/
+
+# Keep only runtime-referenced assets in Git; source and unused artwork stay local.
+public/assets/*
+!public/assets/audio/
+!public/assets/character/
+!public/assets/elephant/
+!public/assets/flowers/
+!public/assets/illustrations/
+!public/assets/logos/
+!public/assets/palace/
+!public/assets/textures/
+!public/assets/title/
+
+public/assets/audio/*
+!public/assets/audio/ambient-bg.mp3
+!public/assets/audio/tunnel-whoosh.wav
+
+public/assets/character/*
+!public/assets/character/rig/
+public/assets/character/rig/*
+!public/assets/character/rig/mascot-gear-thumbs-up.webp
+!public/assets/character/rig/mascot-peeking.webp
+!public/assets/character/rig/mascot-pointing-scroll.webp
+!public/assets/character/rig/mascot-presenting.webp
+!public/assets/character/rig/mascot-quill.webp
+!public/assets/character/rig/mascot-reading-scroll.webp
+!public/assets/character/rig/mascot-thumbs-up.webp
+!public/assets/character/rig/mascot-waving.webp
+!public/assets/character/rig/mascot-with-logo.webp
+
+public/assets/elephant/*
+!public/assets/elephant/royal-elephant-standing.webp
+!public/assets/elephant/royal-elephant-walking.webp
+
+public/assets/flowers/*
+!public/assets/flowers/flower-corner.webp
+!public/assets/flowers/lotus-bloom.webp
+!public/assets/flowers/lotus-spray.webp
+!public/assets/flowers/lotus-vine.webp
+!public/assets/flowers/marigold-bouquet.webp
+
+public/assets/illustrations/*
+!public/assets/illustrations/carved-arch.webp
+!public/assets/illustrations/cloud-seat.webp
+!public/assets/illustrations/cloud.png
+!public/assets/illustrations/cloud1.webp
+!public/assets/illustrations/cloud2.webp
+!public/assets/illustrations/cloud3.webp
+!public/assets/illustrations/desert-dunes.webp
+!public/assets/illustrations/dhol.webp
+!public/assets/illustrations/hanging-lamp.webp
+!public/assets/illustrations/harmonium.webp
+!public/assets/illustrations/instruments-ensemble.webp
+!public/assets/illustrations/moon-mascot.webp
+!public/assets/illustrations/palace-footer-wall.webp
+!public/assets/illustrations/royal-camel.webp
+!public/assets/illustrations/sitar.webp
+!public/assets/illustrations/tabla.webp
+!public/assets/illustrations/thar-dunes-panoramic.webp
+
+public/assets/logos/*
+!public/assets/logos/IEDC BLACK@3x.png
+!public/assets/logos/IEDC white.png
+
+public/assets/palace/*
+!public/assets/palace/chhatri-pavilion.webp
+!public/assets/palace/jharokha-balcony.webp
+!public/assets/palace/palace-courtyard.webp
+!public/assets/palace/palace-gate-wing.webp
+!public/assets/palace/palace-panorama.webp
+!public/assets/palace/rajput-palace.webp
+!public/assets/palace/royal-fort-complex.webp
+
+public/assets/textures/*
+!public/assets/textures/jaali.svg
+!public/assets/textures/maroon-damask.webp
+!public/assets/textures/paper-noise.svg
+!public/assets/textures/parchment-damask.webp
+
+public/assets/title/*
+!public/assets/title/iedc-bootcamp-title-portal.webp
+!public/assets/title/iedc-bootcamp-title.webp
