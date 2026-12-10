@@ -1,0 +1,523 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Royal Rajasthani design system
+   ============================================================ */
+@theme {
+  --color-parchment: #f8e5bf;
+  --color-cream: #fbebd0;
+  --color-gold: #f9b900;
+  --color-gold-deep: #d58b13;
+  --color-maroon: #800d12;
+  --color-burgundy: #57050b;
+  --color-terracotta: #b95631;
+  --color-teal: #147d78;
+  --color-leaf: #526b35;
+  --color-ink: #3b1a0c;
+  --color-ink-soft: #6b3d22;
+
+  --font-display: var(--font-lilita), "Lilita One", system-ui, sans-serif;
+  --font-heading: var(--font-rozha), "Rozha One", Georgia, serif;
+  --font-accent: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-sans: var(--font-poppins), "Poppins", system-ui, sans-serif;
+
+  --ease-royal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --nav-h: 24px;
+}
+
+/* page scrollbar hidden (scrolling still works: wheel, touch, keys, Lenis) */
+html {
+  scrollbar-width: none;
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Visitors who have already seen the intro this session never see it flash */
+html[data-intro="skip"] #intro-root {
+  display: none;
+}
+
+/* Intro loader: the stage stays hidden until the timeline is built (#intro-root[data-ready]) */
+html.js #intro-root:not([data-ready]) .intro-stage {
+  visibility: hidden;
+}
+html:not(.js) .intro-loader {
+  display: none;
+}
+.intro-loader {
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0s;
+}
+#intro-root[data-ready] .intro-loader {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0.6s;
+}
+.loader-spin {
+  animation: loader-spin 9s linear infinite;
+}
+.loader-spin-rev {
+  animation: loader-spin 6s linear infinite reverse;
+}
+.loader-gem {
+  animation: loader-gem 1.4s ease-in-out infinite;
+}
+.loader-bar {
+  animation: loader-bar 1.5s ease-in-out infinite;
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader-gem {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(45deg) scale(0.8);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
+    opacity: 1;
+  }
+}
+@keyframes loader-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-spin,
+  .loader-spin-rev,
+  .loader-bar {
+    animation: none;
+  }
+}
+
+::selection {
+  background: var(--color-maroon);
+  color: var(--color-cream);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- Textures ---------- */
+/* Parchment surfaces carry only seamless texture, so adjoining sections never show a seam. */
+/* Parchment: the user's damask paper texture (mirror-tiled, so it repeats seamlessly),
+   softened by a parchment wash so text stays readable. */
+.bg-parchment {
+  background-color: var(--color-parchment);
+  background-image:
+    linear-gradient(rgb(248 229 191 / 0.74), rgb(248 229 191 / 0.74)),
+    url("/assets/textures/parchment-damask.webp"),
+    url("/assets/textures/paper-noise.svg");
+  background-size: auto, 1100px auto, 320px 320px;
+}
+
+/* Lighter paper: same damask under a creamier wash, fading back to parchment at both edges */
+.bg-cream-paper {
+  background-color: var(--color-cream);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(248 229 191 / 0.74) 0,
+      rgb(251 235 208 / 0.86) 220px,
+      rgb(251 235 208 / 0.86) calc(100% - 220px),
+      rgb(248 229 191 / 0.74) 100%
+    ),
+    url("/assets/textures/parchment-damask.webp"),
+    url("/assets/textures/paper-noise.svg");
+  background-size: auto, 1100px auto, 320px 320px;
+}
+
+/* Maroon silk: the user's maroon-and-gold damask under a deep wash, lit from the top */
+.bg-maroon-silk {
+  background-color: var(--color-maroon);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(160 30 30 / 0.55), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgb(40 2 6 / 0.75), transparent 60%),
+    linear-gradient(rgb(87 5 11 / 0.72), rgb(87 5 11 / 0.72)),
+    url("/assets/textures/maroon-damask.webp");
+  background-size: auto, auto, auto, 640px auto;
+}
+
+.pattern-jaali {
+  background-image: url("/assets/textures/jaali.svg");
+  background-size: 64px 64px;
+}
+
+/* ---------- Golden 3D lettering ----------
+   Layer stack (inside an isolated stacking context):
+     element text   → transparent, only provides layout + accessible text
+     ::before       → deep maroon extruded body (z -1)
+     ::after        → glossy golden gradient face (z 1)
+   Pseudo content uses alt text "" so screen readers don't repeat it. */
+.gold-3d {
+  font-family: var(--font-display);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.gold-3d::before,
+.gold-3d::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  white-space: pre;
+}
+.gold-3d::before {
+  z-index: -1;
+  -webkit-text-fill-color: #800d12;
+  color: #800d12;
+  -webkit-text-stroke: 0.07em #57050b;
+  paint-order: stroke fill;
+  text-shadow:
+    0 1px 0 #6c090e,
+    0 2px 0 #64080d,
+    0 3px 0 #5d070c,
+    0 4px 0 #57050b,
+    0 5px 0 #4e040a,
+    0 7px 2px rgb(60 10 0 / 0.5),
+    0 14px 18px rgb(60 10 0 / 0.35);
+  transform: translateY(0.05em);
+}
+.gold-3d::after {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    #fff8cf 0%,
+    #ffe36b 16%,
+    #f9b900 40%,
+    #e48f08 58%,
+    #ffcf3a 76%,
+    #fff0a6 86%,
+    #c27a0a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke: 0.012em #b86c08;
+  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.55));
+}
+.gold-3d-sm::before {
+  -webkit-text-stroke: 0.05em #57050b;
+  text-shadow:
+    0 1px 0 #6c090e,
+    0 2px 0 #57050b,
+    0 3px 0 #4e040a,
+    0 6px 8px rgb(30 0 0 / 0.5);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(180deg, #ffe680 0%, #f9b900 45%, #d58b13 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Ornamental frames ---------- */
+.gold-frame {
+  position: relative;
+  border: 2px solid var(--color-gold-deep);
+  box-shadow:
+    inset 0 0 0 4px var(--color-cream),
+    inset 0 0 0 5px rgb(213 139 19 / 0.65),
+    0 18px 40px -22px rgb(87 5 11 / 0.55);
+}
+
+.arch-top {
+  border-top-left-radius: 50% 28%;
+  border-top-right-radius: 50% 28%;
+}
+
+/* Hero pieces wait (hidden) for the camera to emerge from the O; only when JS runs */
+html.js .hero-anim {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Ambient keyframes (cheap, transform-only) ---------- */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@keyframes fly {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, -6px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.animate-sway {
+  animation: sway 6s ease-in-out infinite;
+  transform-origin: top center;
+}
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+.animate-twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+.animate-glow {
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+.animate-fly {
+  animation: fly 9s ease-in-out infinite;
+}
+.animate-marquee {
+  animation: drift 32s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ---------- Title artwork: "gold ink" reveal (see TitleLogo.tsx) ---------- */
+.title-logo {
+  --ink: 120%;
+}
+html.js #hero-title .title-logo {
+  --ink: -20%;
+}
+.title-art {
+  /* soft diagonal brush front: painted area behind it, bare parchment ahead of it */
+  -webkit-mask-image: linear-gradient(112deg, #000 calc(var(--ink) - 14%), transparent calc(var(--ink) + 1%));
+  mask-image: linear-gradient(112deg, #000 calc(var(--ink) - 14%), transparent calc(var(--ink) + 1%));
+}
+.title-ink-edge {
+  /* wet, molten band riding the reveal front (clipped to the lettering by an artwork mask) */
+  background: linear-gradient(
+    112deg,
+    transparent calc(var(--ink) - 26%),
+    rgba(255, 196, 64, 0.35) calc(var(--ink) - 14%),
+    rgba(255, 248, 205, 0.95) calc(var(--ink) - 5%),
+    rgba(255, 255, 240, 1) calc(var(--ink) - 2%),
+    transparent calc(var(--ink) + 1%)
+  );
+  mix-blend-mode: screen;
+  filter: blur(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js #hero-title .title-logo {
+    --ink: 120%;
+  }
+}
+
+/* gentle weight-shift of the hero elephant once it has walked in */
+@keyframes elephant-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-0.6deg);
+  }
+}
+.elephant-idle {
+  animation: elephant-idle 5.5s ease-in-out infinite;
+  transform-origin: 40% 100%;
+}
+/* hero clouds drift slowly side to side */
+@keyframes cloud-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 14px -4px; }
+}
+.cloud-drift {
+  animation: cloud-drift 9s ease-in-out infinite;
+}
+.cloud-drift-alt {
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+/* mascot idles: the peeker sways on his fingertips, full poses bob */
+@keyframes mascot-peek {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-2deg); }
+  70% { transform: rotate(1.5deg); }
+}
+.mascot-peek-idle {
+  animation: mascot-peek 6s ease-in-out infinite;
+  transform-origin: 50% 92%;
+}
+/* live pupils glide toward the cursor (see MascotArt) */
+.mascot-pupil {
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes mascot-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.mascot-idle {
+  animation: mascot-bob 4.5s ease-in-out infinite;
+}
+/* instruments: sitar sways, drums thump */
+@keyframes instrument-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.instrument-sway {
+  animation: instrument-sway 5s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes instrument-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  8% { transform: scale(1.04, 0.97); }
+  16% { transform: scale(0.99, 1.01); }
+  24% { transform: scale(1.03, 0.98); }
+}
+.instrument-beat {
+  animation: instrument-beat 2.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .elephant-idle,
+  .cloud-drift,
+  .instrument-sway,
+  .instrument-beat,
+  .mascot-peek-idle,
+  .mascot-idle {
+    animation: none;
+  }
+}
+
+/* ---------- Scroll-linked scenic camera backdrop translucency ---------- */
+/* Center keeps a subtle parchment glow for text contrast while free outer areas stay crystal clear */
+#site main [data-scene-layer]:not([data-scene-layer="home"]) .bg-parchment,
+#site main [data-scene-layer]:not([data-scene-layer="home"]) section.bg-parchment,
+#site main [data-scene-layer]:not([data-scene-layer="home"]) section.bg-cream-paper {
+  background-color: transparent;
+  background-image: radial-gradient(
+    ellipse 58% 75% at 50% 48%,
+    rgb(248 229 191 / 0.42) 0%,
+    rgb(248 229 191 / 0.12) 60%,
+    transparent 100%
+  );
+}
+#site main [data-scene-layer]:not([data-scene-layer="home"]) .sh {
+  text-shadow:
+    0 1px 16px rgb(248 229 191 / 0.96),
+    0 0 28px rgb(248 229 191 / 0.88);
+}
+
+/* Keep non-hero layers invisible before SceneStage hydrates so Footer never flashes on load/intro */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-scene-layer]:not([data-scene-layer="home"]) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes liquid-wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-liquid-wave {
+  animation: liquid-wave 1.8s linear infinite;
+}

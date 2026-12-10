@@ -1,0 +1,117 @@
+/**
+ * Lightweight 2D vector Lottie (Bodymovin 5.7) royal mandala & sparkle flourish
+ * in the site's gold/maroon palette, scrubbed by ScrollTrigger via `LottieAccent`.
+ */
+export const royalFlourishLottie = {
+  v: "5.7.4",
+  fr: 30,
+  ip: 0,
+  op: 60,
+  w: 200,
+  h: 200,
+  nm: "RoyalFlourish",
+  ddd: 0,
+  assets: [],
+  layers: [
+    {
+      ddd: 0,
+      ind: 1,
+      ty: 4,
+      nm: "OuterRing",
+      sr: 1,
+      ks: {
+        o: { a: 1, k: [{ t: 0, s: [0] }, { t: 20, s: [90] }, { t: 60, s: [100] }] },
+        r: { a: 1, k: [{ t: 0, s: [0] }, { t: 60, s: [180] }] },
+        p: { a: 0, k: [100, 100, 0] },
+        a: { a: 0, k: [0, 0, 0] },
+        s: { a: 1, k: [{ t: 0, s: [55, 55, 100] }, { t: 60, s: [100, 100, 100] }] },
+      },
+      shapes: [
+        {
+          ty: "el",
+          p: { a: 0, k: [0, 0] },
+          s: { a: 0, k: [164, 164] },
+          nm: "Circle",
+        },
+        {
+          ty: "st",
+          c: { a: 0, k: [0.976, 0.725, 0, 1] },
+          o: { a: 0, k: 85 },
+          w: { a: 0, k: 2 },
+          d: [{ n: "d", nm: "dash", v: { a: 0, k: 8 } }, { n: "g", nm: "gap", v: { a: 0, k: 6 } }],
+        },
+      ],
+      ip: 0,
+      op: 60,
+      st: 0,
+    },
+    {
+      ddd: 0,
+      ind: 2,
+      ty: 4,
+      nm: "InnerDiamond",
+      sr: 1,
+      ks: {
+        o: { a: 1, k: [{ t: 0, s: [0] }, { t: 25, s: [80] }, { t: 60, s: [95] }] },
+        r: { a: 1, k: [{ t: 0, s: [45] }, { t: 60, s: [-135] }] },
+        p: { a: 0, k: [100, 100, 0] },
+        a: { a: 0, k: [0, 0, 0] },
+        s: { a: 1, k: [{ t: 0, s: [40, 40, 100] }, { t: 60, s: [100, 100, 100] }] },
+      },
+      shapes: [
+        {
+          ty: "rc",
+          p: { a: 0, k: [0, 0] },
+          s: { a: 0, k: [104, 104] },
+          r: { a: 0, k: 12 },
+          nm: "DiamondFrame",
+        },
+        {
+          ty: "st",
+          c: { a: 0, k: [0.835, 0.545, 0.075, 1] },
+          o: { a: 0, k: 90 },
+          w: { a: 0, k: 2.5 },
+        },
+      ],
+      ip: 0,
+      op: 60,
+      st: 0,
+    },
+    {
+      ddd: 0,
+      ind: 3,
+      ty: 4,
+      nm: "CoreStar",
+      sr: 1,
+      ks: {
+        o: { a: 1, k: [{ t: 0, s: [15] }, { t: 30, s: [100] }, { t: 60, s: [85] }] },
+        r: { a: 1, k: [{ t: 0, s: [0] }, { t: 60, s: [90] }] },
+        p: { a: 0, k: [100, 100, 0] },
+        a: { a: 0, k: [0, 0, 0] },
+        s: { a: 1, k: [{ t: 0, s: [30, 30, 100] }, { t: 35, s: [110, 110, 100] }, { t: 60, s: [92, 92, 100] }] },
+      },
+      shapes: [
+        {
+          ty: "sr",
+          sy: 1,
+          p: { a: 0, k: [0, 0] },
+          pt: { a: 0, k: 8 },
+          r: { a: 0, k: 0 },
+          or: { a: 0, k: 34 },
+          ir: { a: 0, k: 14 },
+          os: { a: 0, k: 0 },
+          is: { a: 0, k: 0 },
+          nm: "EightPointStar",
+        },
+        {
+          ty: "fl",
+          c: { a: 0, k: [0.976, 0.725, 0, 1] },
+          o: { a: 0, k: 45 },
+        },
+      ],
+      ip: 0,
+      op: 60,
+      st: 0,
+    },
+  ],
+} as const;
