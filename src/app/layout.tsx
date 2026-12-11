@@ -9,12 +9,12 @@ const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel", display: 
 const poppins = Poppins({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "IEDC Bootcamp · ASIET — Learn • Build • Innovate",
+  title: "IEDC Bootcamp ASIET",
   description:
-    "IEDC Bootcamp by IEDC ASIET — an immersive journey of workshops, expert sessions, challenges and networking. Learn, build and innovate.",
+    "IEDC Bootcamp ASIET",
   openGraph: {
     title: "IEDC Bootcamp · ASIET",
-    description: "Learn • Build • Innovate — an immersive bootcamp by IEDC ASIET.",
+    description: "Learn • Build • Innovate",
     type: "website",
   },
 };

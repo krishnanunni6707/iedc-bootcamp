@@ -4,7 +4,7 @@ export const about = {
   intro:
     "IEDC Bootcamp is an immersive programme where students step out of lecture halls and into the workshop of real-world innovation. Placeholder text — replace with the final introduction.",
   purpose:
-    "To give every participant the tools, mindset and mentorship to turn an idea into a working prototype — and a prototype into a venture.",
+    "To give every participant the tools, mindset and mentorship to turn an idea into a working prototype and a prototype into a venture.",
   mission:
     "Nurture a culture of innovation and entrepreneurship by bridging academic learning with hands-on industry practice.",
   vision:
