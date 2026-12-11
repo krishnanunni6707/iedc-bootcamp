@@ -158,7 +158,7 @@ export function About() {
         <div className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40 [mask-image:linear-gradient(#000,transparent)]" />
         {/* Royal camel companion on the desert dune floor */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[2%] hidden w-[min(16vw,230px)] opacity-90 md:block">
+          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[2%] hidden w-[min(16vw,230px)] opacity-90 xl:block">
             <ArtImage name="royalCamel" sizes="230px" className="w-full drop-shadow-[0_16px_22px_rgba(87,5,11,0.24)]" />
           </div>
         </div>
@@ -277,7 +277,7 @@ export function About() {
           {/* Right: story */}
           <div
             data-scene-side={stageEnabled ? "right" : undefined}
-            className="about-copy-col relative"
+            className="about-copy-col relative rounded-2xl border border-gold-deep/50 bg-cream/95 p-4 shadow-[0_16px_40px_-28px_rgba(87,5,11,0.55)] sm:p-6"
           >
             <SectionHeading
               id="about-title"
@@ -287,14 +287,14 @@ export function About() {
               className="[&_.sh-title]:lg:text-[clamp(1.75rem,3.1vw,2.65rem)] [&_.sh-title]:max-md:text-[1.65rem]"
             />
 
-            <p className={cn("sh-sub max-w-2xl leading-relaxed text-ink-soft", stageEnabled ? "mt-1.5 text-xs sm:text-sm" : "mt-1 text-base sm:text-lg")}>
+            <p className={cn("sh-sub max-w-2xl font-sans text-[15px] leading-[1.75] text-ink-soft sm:text-[17px]", stageEnabled ? "mt-1.5" : "mt-1")}>
               {about.intro}
             </p>
 
             <div className={cn("about-blocks", stageEnabled ? "mt-4 space-y-4" : "mt-8 space-y-6")}>
               <div className="about-block about-purpose border-l-4 border-gold-deep pl-4">
-                <h3 className={cn("font-heading text-burgundy", stageEnabled ? "text-lg sm:text-xl" : "text-2xl")}>Purpose of the Bootcamp</h3>
-                <p className={cn("mt-1 leading-relaxed text-ink-soft", stageEnabled && "text-sm sm:text-base")}>{about.purpose}</p>
+                <h3 className={cn("font-accent font-bold tracking-[0.01em] text-burgundy", stageEnabled ? "text-xl sm:text-2xl" : "text-[26px] sm:text-[30px]")}>Purpose of the Bootcamp</h3>
+                <p className="mt-2 font-sans text-[16px] leading-[1.75] text-ink-soft sm:text-[18px] lg:text-[20px] xl:pr-60">{about.purpose}</p>
               </div>
               <div className="about-cta pt-1">
                 <ButtonLink

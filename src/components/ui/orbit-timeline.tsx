@@ -110,6 +110,7 @@ const CSS = `
   color: #800d12;
   text-shadow: 0 1px 0 rgba(255, 248, 228, .85);
 }
+.ot-root[data-theme="royal"].ot-focus .ot-year:not(.ot-on) { color: #6b3d22; }
 .ot-year:hover { color: rgba(var(--ot-fg), 1); }
 .ot-year:focus-visible, .ot-node:focus-visible, .ot-card button:focus-visible { outline: 2px solid #800d12; outline-offset: 2px; }
 .ot-year.ot-on { color: var(--ot-ac); text-shadow: 0 0 6px color-mix(in srgb, var(--ot-ac-gold, var(--ot-ac)) 55%, transparent); }
@@ -166,6 +167,7 @@ const CSS = `
 .ot-root[data-theme="royal"] .ot-node.ot-on { color: #800d12; --ot-ring: #f9b900; }
 .ot-node.ot-on svg, .ot-node.ot-sel svg { stroke: currentColor; }
 .ot-root.ot-focus .ot-node:not(.ot-on) { opacity: .34; }
+.ot-root[data-theme="royal"].ot-focus .ot-node:not(.ot-on) { opacity: 1; }
 .ot-root .ot-node.ot-sel { --ot-k: 1.28; background: var(--ot-ac); color: var(--ot-on-ac); --ot-ring: var(--ot-ac);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--ot-ac) 14%, transparent), 0 0 14px color-mix(in srgb, var(--ot-ac) 45%, transparent); }
 .ot-root[data-theme="royal"] .ot-node.ot-sel {
@@ -187,8 +189,9 @@ const CSS = `
 }
 .ot-card.ot-open { opacity: 1; transform: none; pointer-events: auto; }
 .ot-card-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 700 10.5px/1.2 var(--ot-year-font); letter-spacing: .14em; text-transform: uppercase; color: var(--ot-ac); }
-.ot-root[data-theme="royal"] .ot-card-meta { color: #b95631; }
+.ot-root[data-theme="royal"] .ot-card-meta { color: #913e20; }
 .ot-card-meta span:last-child { color: rgba(var(--ot-fg), .52); }
+.ot-root[data-theme="royal"] .ot-card-meta span:last-child { color: #6b3d22; }
 .ot-card-title { margin: 9px 0 6px; font-family: var(--ot-head-font); font-size: 18px; line-height: 1.2; font-weight: 500; color: #800d12; }
 .ot-root:not([data-theme="royal"]) .ot-card-title { font-family: inherit; font-weight: 650; color: rgb(var(--ot-fg)); }
 .ot-card-text { margin: 0; font-size: 12.5px; line-height: 1.5; color: rgba(var(--ot-fg), .78); }
@@ -462,7 +465,7 @@ export function OrbitTimeline({
   const pad = (n: number) => String(n).padStart(2, "0");
 
   const iconStrokeStart = theme === "dark" ? "rgba(255,255,255,.95)" : theme === "royal" ? "#800d12" : "rgba(23,23,26,.5)";
-  const iconStrokeEnd = theme === "dark" ? "rgba(255,255,255,.4)" : theme === "royal" ? "#b95631" : "rgba(23,23,26,.95)";
+  const iconStrokeEnd = theme === "dark" ? "rgba(255,255,255,.4)" : theme === "royal" ? "#913e20" : "rgba(23,23,26,.95)";
 
   const rootStyle = {
     ...style,

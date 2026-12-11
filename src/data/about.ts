@@ -2,9 +2,9 @@ export const about = {
   heading: "A Journey Beyond Classrooms",
   eyebrow: "About the Bootcamp",
   intro:
-    "IEDC Bootcamp is an immersive programme where students step out of lecture halls and into the workshop of real-world innovation. Placeholder text — replace with the final introduction.",
+    "This is where new friendships are formed, ideas come alive, and your college journey gets a whole new beginning!",
   purpose:
-    "To give every participant the tools, mindset and mentorship to turn an idea into a working prototype and a prototype into a venture.",
+    "The IEDC Bootcamp at Adi Shankara Institute of Engineering & Technology is an immersive overnight experience designed exclusively for first-year students. It brings together curious minds, creative thinkers and aspiring innovators for a night of exploration, collaboration and discovery",
   mission:
     "Nurture a culture of innovation and entrepreneurship by bridging academic learning with hands-on industry practice.",
   vision:

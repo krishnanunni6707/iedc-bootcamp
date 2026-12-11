@@ -75,7 +75,7 @@ function SponsorTile({ sponsor }: { sponsor: Sponsor }) {
   );
 
   const cardCls =
-    "flex w-44 shrink-0 flex-col items-center rounded-2xl border-2 border-gold-deep/45 bg-cream/90 px-3.5 py-3.5 text-center shadow-[0_16px_36px_-26px_rgba(87,5,11,.75)] transition duration-300 hover:-translate-y-1 hover:border-gold-deep sm:w-64 sm:px-5 sm:py-5";
+    "sponsor-tile flex w-44 shrink-0 flex-col items-center rounded-2xl border-2 border-gold-deep/45 bg-cream/90 px-3.5 py-3.5 text-center shadow-[0_16px_36px_-26px_rgba(87,5,11,.75)] transition duration-300 hover:-translate-y-1 hover:border-gold-deep sm:w-64 sm:px-5 sm:py-5";
 
   if (sponsor.url) {
     return (
@@ -166,7 +166,7 @@ export function Sponsors() {
               xTo={-10}
               yFrom={10}
               yTo={-10}
-              className="absolute right-0 top-2 z-10 hidden w-24 lg:block xl:w-28"
+              className="absolute right-0 top-10 z-10 hidden w-24 lg:block xl:w-28"
             />
           </div>
           <SectionHeading

@@ -121,7 +121,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer-bottom mt-6 flex flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/60 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
+          <div className="footer-bottom mt-6 flex flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/80 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
             <p>© {eventInfo.organiser}. All rights reserved.</p>
             <p className="font-accent tracking-[0.2em]">CRAFTED WITH ROYAL CARE</p>
           </div>

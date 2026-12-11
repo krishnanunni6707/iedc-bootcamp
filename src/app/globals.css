@@ -10,7 +10,7 @@
   --color-gold-deep: #d58b13;
   --color-maroon: #800d12;
   --color-burgundy: #57050b;
-  --color-terracotta: #b95631;
+  --color-terracotta: #913e20;
   --color-teal: #147d78;
   --color-leaf: #526b35;
   --color-ink: #3b1a0c;
@@ -479,6 +479,38 @@ html.js #hero-title .title-logo {
   .mascot-peek-idle,
   .mascot-idle {
     animation: none;
+  }
+}
+
+@media (min-width: 1280px) and (max-height: 800px) {
+  #about .about-copy-col {
+    padding-block: 0.75rem;
+  }
+
+  #about .about-copy-col .about-purpose p {
+    font-size: 1.125rem;
+  }
+
+  #sponsors {
+    justify-content: center;
+    padding-top: calc(var(--nav-h) + 2.5rem);
+  }
+
+  #sponsors .sponsor-title-card {
+    padding-block: 1rem;
+  }
+
+  #sponsors .sponsor-marquee-wrap {
+    margin-top: 0.5rem;
+  }
+
+  #sponsors .sponsor-marquee-wrap [role="region"] {
+    margin-top: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+  #sponsors .sponsor-tile {
+    padding-block: 0.5rem;
   }
 }
 

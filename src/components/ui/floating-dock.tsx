@@ -43,7 +43,7 @@ export const DEFAULT_DOCK_THEME: DockTheme = {
   hubFill: "#800D12",
   hubStroke: "#F9B900",
   itemIdleClass:
-    "border-[#B57514]/55 bg-[#FFF8E8] text-[#800D12] hover:border-[#F9B900] hover:bg-[#F9EBCE] hover:text-[#B95631]",
+    "border-[#B57514]/55 bg-[#FFF8E8] text-[#800D12] hover:border-[#F9B900] hover:bg-[#F9EBCE] hover:text-[#913E20]",
   itemActiveClass:
     "border-[#F9B900] bg-[#800D12] text-[#FFE46E] shadow-[0_8px_18px_-4px_rgba(128,13,18,0.55),inset_0_0_0_1px_rgba(249,185,0,0.45)]",
   tooltipClass: "border-[#B57514]/70 bg-[#FBF0D9] text-[#6B090E]",

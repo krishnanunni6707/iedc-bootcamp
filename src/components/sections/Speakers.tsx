@@ -38,7 +38,7 @@ export function Portrait({ person, size = "lg" }: { person: Person; size?: "lg" 
                 <circle cx="50" cy="48" r="20" fill="#800D12" opacity="0.85" />
                 <path d="M12 120 C 14 88 32 76 50 76 C 68 76 86 88 88 120 Z" fill="#800D12" opacity="0.85" />
               </svg>
-              {lg && <span className="absolute left-1/2 top-[33%] -translate-x-1/2 font-display text-2xl text-cream/90">{initials(person.name)}</span>}
+              {lg && <span className="absolute left-1/2 top-[33%] -translate-x-1/2 font-display text-2xl text-burgundy">{initials(person.name)}</span>}
             </div>
           )}
         </div>
