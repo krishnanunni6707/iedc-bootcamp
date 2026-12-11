@@ -175,10 +175,10 @@ export function Hero() {
       {/* Title centerpiece (lowered to balance the open space, with larger peeking mascot) */}
       <div className="hero-copy-wrap relative z-20 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pb-[10vh] pt-[calc(var(--nav-h)+14vh)] text-center md:pb-[12vh] md:pt-[calc(var(--nav-h)+16vh)]">
         <div className="pointer-events-none absolute left-1/2 top-[52%] -z-10 h-[120%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(251,235,208,.92)_0%,rgba(251,235,208,.65)_40%,transparent_70%)]" />
-        <h1 id="hero-title" className="relative w-[min(92vw,580px)] md:w-[min(50vw,700px)]">
+        <h1 id="hero-title" className="relative w-[min(84vw,430px)] md:w-[min(42vw,540px)]">
           <TitleLogo priority partClassName="hero-anim" className="w-full drop-shadow-[0_18px_24px_rgba(87,5,11,0.28)]" />
-          {/* mascot peeking over the title: enlarged while his ledge line (92.4% down the art) sits on the letter tops */}
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-[32%] block w-[36%] translate-y-[20.3%] [clip-path:inset(-60%_-40%_0_-40%)]">
+          {/* mascot peeking over the title: positioned so his fingers grip directly onto the top edge of E & D */}
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-[31.5%] block w-[35%] translate-y-[37%] [clip-path:inset(-60%_-40%_0_-40%)]">
             <span className="hero-peek hero-anim block origin-bottom">
               <MascotArt
                 pose="mascotPeeking"

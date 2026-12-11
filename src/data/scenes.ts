@@ -199,12 +199,9 @@ export const SCENES: SceneConfig[] = [
         ],
       },
       {
-        id: "globe-stage",
-        weight: 1.1,
-        items: [
-          { selector: ".schedule-globe-panel", from: "bottom", distance: 95 },
-          { selector: ".schedule-event-card", from: "right", distance: 90 },
-        ],
+        id: "orbit-stage",
+        weight: 1.15,
+        items: [{ selector: ".schedule-orbit-stage", from: "bottom", distance: 90 }],
       },
     ],
   },

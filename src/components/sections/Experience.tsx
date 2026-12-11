@@ -136,10 +136,7 @@ export function Experience() {
             )}
           >
             {experiences.map((e, i) => (
-              <div
-                key={e.title}
-                className="exp-cell"
-              >
+              <div key={e.title} className="exp-cell">
                 <FeatureCard title={e.title} description={e.description} Icon={iconMap[e.icon]} index={i} />
               </div>
             ))}

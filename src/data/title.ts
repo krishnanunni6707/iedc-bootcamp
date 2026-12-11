@@ -10,7 +10,7 @@ export const titleArt = {
   src: "/assets/title/iedc-bootcamp-title.webp",
   portalSrc: "/assets/title/iedc-bootcamp-title-portal.webp",
   alt: "IEDC Bootcamp",
-  width: 1448,
-  height: 680,
-  hole: { cx: 397, cy: 432.7, rx: 35.5, ry: 47 },
+  width: 1024,
+  height: 682,
+  hole: { cx: 297.5, cy: 494.5, rx: 10.5, ry: 12.5 },
 } as const;

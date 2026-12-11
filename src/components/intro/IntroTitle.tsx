@@ -11,7 +11,7 @@ import { TitleLogo } from "@/components/ui/TitleLogo";
 export function IntroTitle({ logoRef }: { logoRef: Ref<HTMLDivElement> }) {
   return (
     <div className="intro-stage relative flex select-none flex-col items-center text-center" style={{ perspective: "900px" }}>
-      <TitleLogo portal priority boxRef={logoRef} className="w-[min(88vw,900px,116svh)]" />
+      <TitleLogo portal priority boxRef={logoRef} className="w-[min(88vw,740px,82svh)]" />
       <p className="intro-tagline mt-4 font-accent text-sm font-semibold tracking-[0.5em] text-maroon/80 sm:mt-5 sm:text-base">
         IEDC · ASIET
       </p>

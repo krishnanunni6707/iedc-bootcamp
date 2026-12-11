@@ -86,6 +86,7 @@ public/assets/flowers/*
 !public/assets/flowers/marigold-bouquet.webp
 
 public/assets/illustrations/*
+!public/assets/illustrations/ASIETMap.png
 !public/assets/illustrations/carved-arch.webp
 !public/assets/illustrations/cloud-seat.webp
 !public/assets/illustrations/cloud.png

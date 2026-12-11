@@ -57,7 +57,7 @@ export function Footer() {
         <Mandala className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="footer-title text-center">
-            <TitleLogo className={cn("mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(56vw,230px)] sm:w-[min(65vw,320px)]" : "w-[min(80vw,420px)]")} />
+            <TitleLogo className={cn("mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(44vw,175px)] sm:w-[min(48vw,230px)]" : "w-[min(72vw,340px)]")} />
             <p className="mt-1.5 font-accent text-[0.62rem] font-bold tracking-[0.35em] text-gold/90 sm:mt-2 sm:text-xs sm:tracking-[0.45em]">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
             <OrnamentalDivider className="mx-auto mt-1.5 h-6 sm:mt-3 sm:h-9" light />
           </div>
