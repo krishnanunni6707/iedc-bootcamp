@@ -99,7 +99,7 @@ export function Hero() {
       id="home"
       ref={root}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden md:min-h-[max(100svh,720px)]"
+      className="relative isolate flex min-h-dvh flex-col overflow-hidden md:min-h-[max(100svh,720px)]"
     >
       {/* Sky */}
       <div className="hero-sky bg-parchment absolute inset-0 -z-30 h-[120%] -translate-y-[10%]" aria-hidden="true">

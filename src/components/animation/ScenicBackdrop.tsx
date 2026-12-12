@@ -9,7 +9,7 @@ import { Sparkle } from "@/components/illustrations/Ornaments";
 import { WindGusts } from "@/components/animation/WindGusts";
 
 /**
- * Fixed parchment-damask website background (`parchment-damask.webp`) behind `#site`.
+ * Sticky viewport-height parchment backdrop behind `#site`.
  * Stays completely consistent across all sections after Hero, with only a subtle
  * parchment glow, gentle sparkles, and damped pointer parallax. All palaces,
  * deserts, clouds, mascots, and instruments live inside their own scene components.
