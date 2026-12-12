@@ -59,7 +59,7 @@ export function ScenicBackdrop() {
     <div
       ref={root}
       aria-hidden="true"
-      className="bg-parchment pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-0 motion-reduce:hidden"
+      className="bg-parchment pointer-events-none sticky top-0 z-0 -mb-[100dvh] h-[100dvh] w-full overflow-hidden opacity-0 motion-reduce:hidden"
     >
       {/* Subtle warm parchment radial vignette */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_45%,rgba(255,248,225,0.45)_0%,rgba(248,229,191,0.1)_65%,rgba(185,86,49,0.08)_100%)]" />

@@ -43,13 +43,13 @@ export default function Home() {
       >
         Skip to content
       </a>
-      <ScenicBackdrop />
       <ScreenLoader />
       <IntroExperience />
       <Navbar />
       <AmbientSoundButton />
       {/* #site is the "world behind the O": the intro camera flies into it */}
-      <div id="site" className="relative z-10">
+      <div id="site" className="relative z-10 overflow-x-clip">
+        <ScenicBackdrop />
         <SceneStage scenes={stageScenes} />
       </div>
     </SmoothScroll>

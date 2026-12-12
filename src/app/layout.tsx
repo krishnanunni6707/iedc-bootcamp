@@ -41,7 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
       </head>
-      <body className="bg-parchment min-h-screen text-ink">{children}</body>
+      <body className="bg-parchment min-h-dvh text-ink">{children}</body>
     </html>
   );
 }
