@@ -68,6 +68,7 @@ export function Team() {
             id="team-title"
             eyebrow="Organising Team"
             title="The Keepers of the Court"
+            titleInBeat={stageEnabled}
             className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />
         </div>

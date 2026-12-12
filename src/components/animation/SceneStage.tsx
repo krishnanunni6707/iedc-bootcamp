@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ArtImage } from "@/components/ui/ArtImage";
 import {
   SCENES,
   TUNING,
@@ -9,7 +10,6 @@ import {
   getSceneScrollVh,
   type RevealDirection,
   type SceneConfig,
-  type TitleRevealConfig,
 } from "@/data/scenes";
 import { useIntroDone } from "@/hooks/useIntro";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -25,7 +25,6 @@ import {
 } from "@/lib/sceneState";
 import { getLenis, isAnchorScrolling, isScrollLocked, setAnchorScrolling } from "@/lib/scroll";
 import { playMascotLandSound } from "@/lib/sound";
-import { restoreSplitTitle, splitTitleIntoLines } from "@/lib/titleSplit";
 
 export type StageSceneEntry = {
   config: SceneConfig;
@@ -48,17 +47,17 @@ type ResolvedGroup = {
 };
 
 type ResolvedTitle = {
-  cfg: TitleRevealConfig;
-  titleEl: HTMLElement;
-  eyebrowEl: HTMLElement | null;
-  finalTracking: string;
-  isPillEyebrow: boolean;
-  dividerEl: HTMLElement | null;
-  drawPaths: { el: SVGGeometryElement; len: number }[];
-  units: HTMLElement[];
-  shine: HTMLElement | null;
-  sliceVh: number;
-  unitStagger: number;
+  beatEl: HTMLElement | null;
+  beatTitleEl: HTMLElement | null;
+  beatHazeEl: HTMLElement | null;
+  archEl: HTMLElement | null;
+  archPaths: { el: SVGGeometryElement; len: number }[];
+  wordEls: HTMLElement[];
+  shimmerEl: HTMLElement | null;
+  dividerLines: HTMLElement[];
+  dividerMotifs: HTMLElement[];
+  particles: HTMLElement[];
+  parallaxLayers: HTMLElement[];
 };
 
 type Segment = {
@@ -81,57 +80,90 @@ type MascotLandPoint = {
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-function resolveSceneTitle(layer: HTMLElement, cfg: SceneConfig, mobile: boolean): ResolvedTitle | null {
+function makeTitleParticles(titleId: string) {
+  let seed = Array.from(titleId).reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  return Array.from({ length: 24 }, () => ({
+    left: `${8 + random() * 84}%`,
+    top: `${12 + random() * 72}%`,
+    size: `${1.5 + random() * 2.5}px`,
+    opacity: `${0.3 + random() * 0.55}`,
+    driftX: `${Math.round((random() - 0.5) * 44)}`,
+    driftY: `${Math.round(-18 - random() * 36)}`,
+  }));
+}
+
+function resolveSceneTitle(layer: HTMLElement, cfg: SceneConfig): ResolvedTitle | null {
   if (!cfg.title) return null;
-  const titleEl = layer.querySelector<HTMLElement>(cfg.title.titleSelector);
-  if (!titleEl) return null;
+  const titleSource = layer.querySelector<HTMLElement>("[data-scene-title-source]");
+  const titleText = titleSource?.dataset.sceneTitleSource?.replace(/\s+/g, " ").trim();
+  if (!titleText) return null;
 
-  const eyebrowEl = cfg.title.eyebrowSelector
-    ? layer.querySelector<HTMLElement>(cfg.title.eyebrowSelector)
-    : null;
-  const dividerEl = cfg.title.dividerSelector
-    ? layer.querySelector<HTMLElement>(cfg.title.dividerSelector)
-    : null;
-
-  const finalTracking = eyebrowEl ? window.getComputedStyle(eyebrowEl).letterSpacing : "";
-  const isPillEyebrow = eyebrowEl?.classList.contains("reg-badge") ?? false;
-  const mode = mobile ? TUNING.mobileTitleMode : (cfg.title.mode ?? TUNING.titleMode);
-  const { units, shine } = splitTitleIntoLines(titleEl, mode);
-
-  const drawPaths = dividerEl
-    ? Array.from(dividerEl.querySelectorAll<SVGGeometryElement>("[data-draw]")).map((p) => ({
-        el: p,
-        len: p.getTotalLength?.() ?? 400,
+  const beatEl = layer.querySelector<HTMLElement>("[data-scene-title-beat]");
+  const beatTitleEl = beatEl?.querySelector<HTMLElement>("[data-title-beat-text]") ?? null;
+  const beatHazeEl = beatEl?.querySelector<HTMLElement>("[data-title-beat-haze]") ?? null;
+  const archEl = beatEl?.querySelector<HTMLElement>("[data-title-arch]") ?? null;
+  const shimmerEl = beatTitleEl?.querySelector<HTMLElement>("[data-title-shimmer]") ?? null;
+  const dividerLines = beatEl
+    ? Array.from(beatEl.querySelectorAll<HTMLElement>("[data-title-divider-line]"))
+    : [];
+  const dividerMotifs = beatEl
+    ? Array.from(beatEl.querySelectorAll<HTMLElement>("[data-title-divider-motif]"))
+    : [];
+  const particles = beatEl
+    ? Array.from(beatEl.querySelectorAll<HTMLElement>("[data-title-particle]"))
+    : [];
+  const parallaxLayers = beatEl
+    ? Array.from(beatEl.querySelectorAll<HTMLElement>("[data-title-parallax]"))
+    : [];
+  const archPaths = archEl
+    ? Array.from(archEl.querySelectorAll<SVGGeometryElement>("[data-title-arch-path]")).map((path) => ({
+        el: path,
+        len: path.getTotalLength(),
       }))
     : [];
 
-  titleEl.dataset.stageAnim = "1";
-  if (eyebrowEl) eyebrowEl.dataset.stageAnim = "1";
-  if (dividerEl) dividerEl.dataset.stageAnim = "1";
-  if (shine) shine.dataset.stageAnim = "1";
-  units.forEach((u) => {
-    u.dataset.stageAnim = "1";
+  if (!beatTitleEl) return null;
+  beatTitleEl.id = cfg.title.titleId;
+  const fragment = document.createDocumentFragment();
+  const wordEls: HTMLElement[] = [];
+  titleText.split(" ").forEach((word, index, words) => {
+    const mask = document.createElement("span");
+    mask.className = "scene-title-word-mask";
+    const wordEl = document.createElement("span");
+    wordEl.className = "scene-title-word";
+    wordEl.textContent = word;
+    mask.append(wordEl);
+    fragment.append(mask);
+    wordEls.push(wordEl);
+    if (index < words.length - 1) fragment.append(document.createTextNode(" "));
   });
-  drawPaths.forEach((d) => {
-    (d.el as unknown as HTMLElement).dataset.stageAnim = "1";
+  if (shimmerEl) beatTitleEl.replaceChildren(fragment, shimmerEl);
+  else beatTitleEl.replaceChildren(fragment);
+
+  [beatEl, beatTitleEl, beatHazeEl, archEl, shimmerEl, ...dividerMotifs, ...dividerLines, ...particles, ...parallaxLayers].forEach((el) => {
+    if (el) el.dataset.stageAnim = "1";
+  });
+  archPaths.forEach(({ el }) => {
+    (el as unknown as HTMLElement).dataset.stageAnim = "1";
   });
 
   return {
-    cfg: cfg.title,
-    titleEl,
-    eyebrowEl,
-    finalTracking,
-    isPillEyebrow,
-    dividerEl,
-    drawPaths,
-    units,
-    shine,
-    sliceVh: mobile
-      ? (cfg.title.mobileSliceVh ?? TUNING.mobileTitleSlice)
-      : (cfg.title.sliceVh ?? TUNING.titleSlice),
-    unitStagger: mobile
-      ? (cfg.title.mobileStagger ?? TUNING.titleWordStagger)
-      : (cfg.title.stagger ?? TUNING.titleCharStagger),
+    beatEl,
+    beatTitleEl,
+    beatHazeEl,
+    archEl,
+    archPaths,
+    wordEls,
+    shimmerEl,
+    dividerLines,
+    dividerMotifs,
+    particles,
+    parallaxLayers,
   };
 }
 
@@ -181,11 +213,8 @@ function resolveSceneGroups(layer: HTMLElement, cfg: SceneConfig, mobile: boolea
 }
 
 /**
- * Fixed 100dvh viewport stage with one z-stacked layer per section and a single
- * master scrubbed GSAP ScrollTrigger timeline driven by an invisible spacer.
- * Each scene leads with a scrubbed Title-First Reveal (eyebrow -> line/char rise + shine -> divider draw),
- * then sequentially reveals small groups, holds comfortably for ~2 scrolls before exit,
- * and exits the Title LAST before the next scene's title begins.
+ * Sticky dynamic-viewport stage with one z-stacked layer per section and a
+ * master scrubbed GSAP timeline driven by a dynamic-viewport spacer.
  */
 export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
   const reduced = useReducedMotion();
@@ -209,11 +238,6 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, [reduced]);
-
-  const initialTotalVh = scenes.reduce(
-    (sum, { config }, idx) => sum + getSceneScrollVh(config, idx, sceneCount, isMobile),
-    0,
-  );
 
   // Cancel anchor suppression if user takes manual wheel/touch control
   useEffect(() => {
@@ -283,14 +307,15 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       tl?.kill();
       restoreLerp();
 
-      // Clear previously animated stage nodes & restore original headings before re-measuring wraps
+      // Reset prior scroll-scrubbed styles before rebuilding the stage timeline.
       layers.forEach((layer, i) => {
         if (!layer) return;
         const cfg = activeScenes[i];
         gsap.set(layer, { clearProps: "transform,opacity,visibility,filter,clipPath,pointerEvents" });
-        if (cfg.title) {
-          const titleEl = layer.querySelector<HTMLElement>(cfg.title.titleSelector);
-          if (titleEl) restoreSplitTitle(titleEl);
+        const contentRoot = layer.querySelector<HTMLElement>("[data-scene-content]");
+        if (contentRoot) {
+          gsap.set(contentRoot, { clearProps: "transform,opacity,visibility" });
+          if (cfg.title) gsap.set(contentRoot, { autoAlpha: 0, y: 24 });
         }
         layer.querySelectorAll<HTMLElement>("[data-stage-anim='1']").forEach((node) => {
           const isHeroAnim = node.classList.contains("hero-anim");
@@ -318,11 +343,27 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
       // Resolve Title blocks & active component groups per scene
       const sceneTitles = activeScenes.map((cfg, idx) =>
-        idx > 0 && layers[idx] ? resolveSceneTitle(layers[idx]!, cfg, mobile) : null,
+        idx > 0 && layers[idx] ? resolveSceneTitle(layers[idx]!, cfg) : null,
       );
       const sceneGroups = activeScenes.map((cfg, idx) =>
         layers[idx] ? resolveSceneGroups(layers[idx]!, cfg, mobile) : [],
       );
+      const sceneFlowVh = activeScenes.map((cfg, idx) => {
+        if (!cfg.autoFlow || !layers[idx]) return 0;
+        const flowTrack = layers[idx]!.querySelector<HTMLElement>("[data-flow-track]");
+        if (!flowTrack) return 0;
+        const container = flowTrack.parentElement ?? layers[idx]!;
+        const available = Math.max(200, container.clientHeight || window.innerHeight);
+        const overflow = flowTrack.scrollHeight - available;
+        return overflow > 8 ? ((overflow + 24) / window.innerHeight) * 100 : 0;
+      });
+      const scrollWrappers = Array.from(spacer.querySelectorAll<HTMLElement>("[data-scene-scroll-wrapper]"));
+      activeScenes.forEach((cfg, idx) => {
+        const wrapper = scrollWrappers.find((candidate) => candidate.dataset.sceneScrollWrapper === cfg.id);
+        if (wrapper) {
+          wrapper.style.height = `${getSceneScrollVh(cfg, idx, activeScenes.length, mobile) + sceneFlowVh[idx]}dvh`;
+        }
+      });
       sceneGroups.forEach((groups) =>
         groups.forEach((g) =>
           g.pieces.forEach((p) => {
@@ -330,19 +371,6 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
           }),
         ),
       );
-
-      // Sync spacer height to exact Title slice + groups + flow + 2-scroll end hold + exit
-      const totalVh = activeScenes.reduce((sum, cfg, idx) => {
-        const hasNext = idx < activeScenes.length - 1;
-        const hasExit = hasNext ? exitVh : 0;
-        if (idx === 0) return sum + (mobile ? TUNING.mobileHomeHoldVh : TUNING.homeHoldVh) + hasExit;
-        const titleVh = sceneTitles[idx]?.sliceVh ?? 0;
-        const gSum = sceneGroups[idx].reduce((a, g) => a + g.weight, 0) * perGroupVh;
-        const fVh = cfg.hasFlow ? (mobile ? TUNING.mobileScheduleFlowVh : TUNING.scheduleFlowVh) : 0;
-        const endHold = hasNext ? endHoldVhBase : 0;
-        return sum + Math.round(titleVh + gSum + fVh + endHold + hasExit);
-      }, 0);
-      spacer.style.height = `${totalVh + 100}vh`;
 
       const master = gsap.timeline({ defaults: { ease: "none" } });
       const segments: Segment[] = [];
@@ -375,12 +403,11 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
         const exitD = vhDur(exitVh);
         if (prevLayer) {
           const prevCfg = activeScenes[i - 1];
-          const prevTitle = sceneTitles[i - 1];
           const prevGroups = sceneGroups[i - 1];
           const isPrevSilk = prevCfg.id === "register" || prevCfg.id === "footer";
           const isHeroToAbout = prevCfg.id === "home" && cfg.id === "about";
 
-          const bodyExitSpan = prevTitle ? exitD * 0.58 : exitD;
+          const bodyExitSpan = exitD;
 
           if (prevCfg.hasFlow) {
             // Flowing timeline exits visible tail items first before title
@@ -435,44 +462,6 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
             }
           }
 
-          // Title Block leaves LAST: divider & eyebrow out, then chars drop out mask in reverse
-          if (prevTitle) {
-            const tExitStart = exitStart + exitD * 0.44;
-            const tExitD = exitD * 0.52;
-            if (prevTitle.dividerEl) {
-              master.to(
-                prevTitle.dividerEl,
-                { scaleX: 0, opacity: 0, duration: tExitD * 0.35, ease: "power2.in" },
-                tExitStart,
-              );
-            }
-            if (prevTitle.eyebrowEl) {
-              master.to(
-                prevTitle.eyebrowEl,
-                { clipPath: "inset(0% 0% 0% 100%)", opacity: 0, duration: tExitD * 0.35, ease: "power2.in" },
-                tExitStart + tExitD * 0.08,
-              );
-            }
-            if (prevTitle.units.length > 0) {
-              const count = prevTitle.units.length;
-              const maxSpan = tExitD * 0.42;
-              const uStagger = count > 1 ? Math.min(prevTitle.unitStagger * 0.65, maxSpan / (count - 1)) : 0;
-              const uDur = Math.max(0.06, tExitD * 0.8 - uStagger * Math.max(0, count - 1));
-              master.to(
-                prevTitle.units,
-                {
-                  yPercent: -110,
-                  rotation: -3,
-                  opacity: 0,
-                  ease: "power2.in",
-                  duration: uDur,
-                  stagger: { each: uStagger, from: "end" },
-                },
-                tExitStart + tExitD * 0.16,
-              );
-            }
-          }
-
           if (isPrevSilk || isHeroToAbout) {
             master.to(prevLayer, { autoAlpha: 0, duration: exitD * 0.22, ease: "power1.in" }, exitStart + exitD * 0.78);
           } else {
@@ -480,147 +469,198 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
           }
           master.set(prevLayer, { autoAlpha: 0, pointerEvents: "none" }, exitStart + exitD);
 
-          // About shares Hero's desert cleanly during final handoff without overlapping Hero foreground
-          if (isHeroToAbout && currLayer) {
-            master.set(currLayer, { opacity: 0, visibility: "visible", pointerEvents: "auto" }, exitStart + exitD * 0.84);
-            master.to(currLayer, { autoAlpha: 1, duration: exitD * 0.16, ease: "power1.out" }, exitStart + exitD * 0.84);
-          }
         }
 
-        cursor = exitStart + exitD;
+        // The outgoing scene exits during the opening of this scene's title beat.
+        cursor = exitStart;
 
         /* ---------- 2. TITLE-FIRST REVEAL + SEQUENTIAL GROUPS of scene i ---------- */
         const sceneStart = cursor;
         if (currLayer) {
-          if (!(cfg.id === "about" && activeScenes[i - 1]?.id === "home")) {
-            if (isSilk) {
-              master.set(currLayer, { opacity: 0, visibility: "visible", pointerEvents: "auto" }, sceneStart);
-              master.to(currLayer, { autoAlpha: 1, duration: Math.min(0.18, exitD * 0.45), ease: "power1.out" }, sceneStart);
-            } else {
-              master.set(currLayer, { autoAlpha: 1, pointerEvents: "auto" }, sceneStart);
-            }
+          if (isSilk) {
+            master.set(currLayer, { opacity: 0, visibility: "visible", pointerEvents: "auto" }, sceneStart);
+            master.to(currLayer, { autoAlpha: 1, duration: Math.min(0.18, exitD * 0.45), ease: "power1.out" }, sceneStart);
+          } else {
+            master.set(currLayer, { autoAlpha: 1, pointerEvents: "auto" }, sceneStart);
           }
 
-          // Initialize Title Block & body pieces at t = 0
+          // Initialize each beat before its title, then reveal section content from 80% onward.
           let groupCursor = sceneStart;
           if (currTitle) {
-            const initTracking = currTitle.isPillEyebrow ? "0.38em" : "0.62em";
-            if (currTitle.eyebrowEl) {
-              master.set(
-                currTitle.eyebrowEl,
-                { letterSpacing: initTracking, clipPath: "inset(0% 100% 0% 0%)", opacity: 0 },
-                0,
-              );
-            }
-            if (currTitle.units.length > 0) {
-              master.set(
-                currTitle.units,
-                {
-                  yPercent: 110,
-                  rotation: 4,
-                  opacity: 0,
-                  filter: mobile ? "none" : "blur(4px)",
-                  transformOrigin: "50% 85%",
-                },
-                0,
-              );
-            }
-            if (currTitle.shine) {
-              master.set(currTitle.shine, { opacity: 0, backgroundPosition: "135% 0" }, 0);
-            }
-            if (currTitle.dividerEl) {
-              master.set(currTitle.dividerEl, { scaleX: 0, opacity: 0, transformOrigin: "50% 50%" }, 0);
-            }
-            currTitle.drawPaths.forEach(({ el: pEl, len }) => {
-              master.set(pEl, { strokeDasharray: len, strokeDashoffset: len }, 0);
-            });
+            const beatD = vhDur(TUNING.titleBeatVh);
+            const wordStart = sceneStart + beatD * 0.1;
+            const wordSpan = beatD * 0.3;
+            const wordStagger = currTitle.wordEls.length > 1
+              ? Math.min(0.08, wordSpan / currTitle.wordEls.length)
+              : 0;
+            const wordDuration = Math.max(0.08, wordSpan - wordStagger * Math.max(0, currTitle.wordEls.length - 1));
+            const exitStart = sceneStart + beatD * 0.65;
+            const exitDuration = beatD * 0.17;
+            const contentStart = sceneStart + beatD * TUNING.titleContentStart;
+            const contentRoot = currLayer.querySelector<HTMLElement>("[data-scene-content]");
 
-            // 0-70% reveal, 70-100% hold before any other group starts
-            const titleSliceD = vhDur(currTitle.sliceVh);
-            const revealD = titleSliceD * TUNING.titleRevealShare;
-
-            if (currTitle.eyebrowEl) {
-              master.fromTo(
-                currTitle.eyebrowEl,
-                { letterSpacing: initTracking, clipPath: "inset(0% 100% 0% 0%)", opacity: 0 },
-                {
-                  letterSpacing: currTitle.finalTracking || "0.3em",
-                  clipPath: "inset(0% 0% 0% 0%)",
-                  opacity: 1,
-                  ease: "power3.out",
-                  duration: revealD * 0.28,
-                  immediateRender: false,
-                },
-                sceneStart,
-              );
+            if (currTitle.beatEl) {
+              master.set(currTitle.beatEl, { autoAlpha: 1 }, sceneStart);
+              if (currTitle.beatHazeEl) {
+                master.fromTo(
+                  currTitle.beatHazeEl,
+                  { scale: 0.96, opacity: 0 },
+                  { scale: 1, opacity: 1, ease: "power2.out", duration: beatD * 0.18, immediateRender: false },
+                  sceneStart,
+                );
+              }
+              if (currTitle.archEl) {
+                master.fromTo(
+                  currTitle.archEl,
+                  { scale: 0.9, opacity: 1 },
+                  { scale: 1, opacity: 1, ease: "none", duration: beatD * 0.15, immediateRender: false },
+                  sceneStart,
+                );
+              }
+              currTitle.archPaths.forEach(({ el, len }) => {
+                master.set(el, { strokeDasharray: len, strokeDashoffset: len }, sceneStart);
+                master.to(
+                  el,
+                  { strokeDashoffset: 0, duration: beatD * 0.15, ease: "none" },
+                  sceneStart,
+                );
+              });
+              if (currTitle.wordEls.length) {
+                master.fromTo(
+                  currTitle.wordEls,
+                  { yPercent: 100, opacity: 0, filter: "blur(8px)" },
+                  {
+                    yPercent: 0,
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    ease: "power3.out",
+                    duration: wordDuration,
+                    stagger: wordStagger,
+                    immediateRender: false,
+                  },
+                  wordStart,
+                );
+              }
+              if (currTitle.shimmerEl) {
+                master.fromTo(
+                  currTitle.shimmerEl,
+                  { xPercent: -160, opacity: 0 },
+                  { xPercent: 360, opacity: 0.8, ease: "none", duration: beatD * 0.15, immediateRender: false },
+                  sceneStart + beatD * 0.35,
+                );
+                master.to(
+                  currTitle.shimmerEl,
+                  { opacity: 0, duration: beatD * 0.03, ease: "none" },
+                  sceneStart + beatD * 0.47,
+                );
+              }
+              if (currTitle.dividerLines.length) {
+                master.fromTo(
+                  currTitle.dividerLines,
+                  { scaleX: 0, opacity: 0 },
+                  { scaleX: 1, opacity: 1, ease: "power3.out", duration: beatD * 0.15, immediateRender: false },
+                  sceneStart + beatD * 0.35,
+                );
+              }
+              if (currTitle.dividerMotifs.length) {
+                master.fromTo(
+                  currTitle.dividerMotifs,
+                  { scale: 0.65, opacity: 0 },
+                  { scale: 1, opacity: 1, ease: "back.out(1.7)", duration: beatD * 0.15, immediateRender: false },
+                  sceneStart + beatD * 0.35,
+                );
+              }
+              if (currTitle.particles.length) {
+                currTitle.particles.forEach((particle) => {
+                  const targetOpacity = Number(particle.dataset.opacity ?? 0.6);
+                  const driftX = Number(particle.dataset.driftX ?? 0);
+                  const driftY = Number(particle.dataset.driftY ?? -24);
+                  master.fromTo(
+                    particle,
+                    { x: 0, y: 0, opacity: 0 },
+                    { x: driftX, y: driftY, opacity: targetOpacity, duration: beatD * 0.55, ease: "none", immediateRender: false },
+                    sceneStart + beatD * 0.1,
+                  );
+                  master.to(
+                    particle,
+                    { opacity: 0, duration: exitDuration, ease: "none" },
+                    exitStart,
+                  );
+                });
+              }
+              currTitle.parallaxLayers.forEach((element) => {
+                master.to(
+                  element,
+                  {
+                    x: Number(element.dataset.parallaxX ?? 0),
+                    y: Number(element.dataset.parallaxY ?? -28),
+                    duration: beatD,
+                    ease: "none",
+                  },
+                  sceneStart,
+                );
+              });
+              if (currTitle.beatTitleEl) {
+                master.to(
+                  currTitle.beatTitleEl,
+                  {
+                    yPercent: -14,
+                    scale: 1.08,
+                    opacity: 0,
+                    filter: "blur(8px)",
+                    ease: "power2.in",
+                    duration: exitDuration,
+                  },
+                  exitStart,
+                );
+              }
+              if (currTitle.archEl) {
+                master.to(
+                  currTitle.archEl,
+                  { scale: 1.42, opacity: 0, duration: exitDuration, ease: "power2.in" },
+                  exitStart,
+                );
+              }
+              if (currTitle.dividerLines.length) {
+                master.to(
+                  currTitle.dividerLines,
+                  { scaleX: 0, opacity: 0, duration: exitDuration, ease: "power2.in" },
+                  exitStart,
+                );
+              }
+              if (currTitle.dividerMotifs.length) {
+                master.to(
+                  currTitle.dividerMotifs,
+                  { scale: 0.7, opacity: 0, duration: exitDuration, ease: "power2.in" },
+                  exitStart,
+                );
+              }
+              if (currTitle.beatHazeEl) {
+                master.to(
+                  currTitle.beatHazeEl,
+                  { y: -18, scale: 1.06, opacity: 0, duration: exitDuration, ease: "power2.in" },
+                  exitStart,
+                );
+              }
+              master.to(currTitle.beatEl, { autoAlpha: 0, duration: exitDuration }, exitStart);
+              if (contentRoot) {
+                master.fromTo(
+                  contentRoot,
+                  { autoAlpha: 0, y: mobile ? 24 : 36 },
+                  { autoAlpha: 1, y: 0, ease: "power3.out", duration: beatD * 0.2, immediateRender: false },
+                  contentStart,
+                );
+              }
             }
 
-            if (currTitle.units.length > 0) {
-              const count = currTitle.units.length;
-              const charsWindowD = revealD * 0.58;
-              const actualStagger = count > 1 ? Math.min(currTitle.unitStagger, (charsWindowD * 0.65) / (count - 1)) : 0;
-              const unitDur = Math.max(0.08, charsWindowD - actualStagger * Math.max(0, count - 1));
-              master.fromTo(
-                currTitle.units,
-                { yPercent: 110, rotation: 4, opacity: 0, filter: mobile ? "none" : "blur(4px)" },
-                {
-                  yPercent: 0,
-                  rotation: 0,
-                  opacity: 1,
-                  filter: "blur(0px)",
-                  ease: "power4.out",
-                  duration: unitDur,
-                  stagger: actualStagger,
-                  immediateRender: false,
-                },
-                sceneStart + revealD * 0.14,
-              );
-            }
-
-            if (currTitle.shine) {
-              master.fromTo(
-                currTitle.shine,
-                { opacity: 0, backgroundPosition: "135% 0" },
-                { opacity: 0.72, duration: revealD * 0.08, immediateRender: false },
-                sceneStart + revealD * 0.62,
-              );
-              master.to(
-                currTitle.shine,
-                { backgroundPosition: "-35% 0", duration: revealD * 0.28, ease: "power2.inOut" },
-                sceneStart + revealD * 0.62,
-              );
-              master.to(
-                currTitle.shine,
-                { opacity: 0, duration: revealD * 0.08 },
-                sceneStart + revealD * 0.86,
-              );
-            }
-
-            if (currTitle.dividerEl) {
-              master.fromTo(
-                currTitle.dividerEl,
-                { scaleX: 0, opacity: 0 },
-                { scaleX: 1, opacity: 1, ease: "power3.out", duration: revealD * 0.22, immediateRender: false },
-                sceneStart + revealD * 0.66,
-              );
-            }
-            if (currTitle.drawPaths.length > 0) {
-              const pathEls = currTitle.drawPaths.map((d) => d.el);
-              master.to(
-                pathEls,
-                {
-                  strokeDashoffset: 0,
-                  duration: revealD * 0.28,
-                  ease: "power2.inOut",
-                  stagger: 0.015,
-                },
-                sceneStart + revealD * 0.7,
-              );
-            }
-
-            pausePoints.push({ time: sceneStart + revealD, tag: `${cfg.id}-title` });
-            groupCursor = sceneStart + titleSliceD;
+            groupCursor = contentStart;
           }
+
+          const groupWeight = groups.reduce((sum, group) => sum + group.weight, 0);
+          const groupBudgetVh = currTitle
+            ? TUNING.titleBeatVh * (1 - TUNING.titleContentStart)
+            : groupWeight * perGroupVh;
+          const perSceneGroupVh = groupWeight > 0 ? groupBudgetVh / groupWeight : 0;
 
           for (const g of groups) {
             for (const piece of g.pieces) {
@@ -631,7 +671,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
           let lastLandedT = groupCursor;
 
           groups.forEach((group, gIdx) => {
-            const sliceD = vhDur(group.weight * perGroupVh);
+            const sliceD = vhDur(group.weight * perSceneGroupVh);
             const arriveD = sliceD * (1 - TUNING.holdShare);
             const els = group.pieces;
             const n = els.length;
@@ -725,12 +765,11 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
             groupCursor += flowD;
             cursor = groupCursor;
           } else {
-            if (cfg.autoFlow && flowTrack && groups.length > 0) {
-              // Pan gently across groups only if section content exceeds the 100dvh viewport
+            if (cfg.autoFlow && flowTrack && sceneFlowVh[i] > 0) {
               flowTrack.dataset.stageAnim = "1";
-              master.set(flowTrack, { y: 0 }, 0);
-              const titleDoneT = currTitle ? sceneStart + vhDur(currTitle.sliceVh) : sceneStart;
-              const panD = Math.max(0.1, groupCursor - titleDoneT);
+              const flowD = vhDur(sceneFlowVh[i]);
+              const flowStart = groupCursor;
+              master.set(flowTrack, { y: 0 }, flowStart);
               master.fromTo(
                 flowTrack,
                 { y: 0 },
@@ -744,17 +783,18 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
                     return over > 8 ? -(over + 24) : 0;
                   },
                   ease: "power1.inOut",
-                  duration: panD,
+                  duration: flowD,
                 },
-                titleDoneT,
+                flowStart,
               );
+              groupCursor += flowD;
             }
             // Non-flow scenes land at the settled state where Title + all groups are assembled
             navTargetTimes[i] = lastLandedT;
             cursor = groupCursor;
           }
 
-          // Extra ~2-scroll dwell time so the completed scene settles before EXIT starts
+          // Leave the completed section readable for two viewport lengths before the next scene.
           if (i < activeScenes.length - 1) {
             const endHoldD = vhDur(endHoldVhBase);
             master.to({}, { duration: endHoldD }, cursor);
@@ -977,14 +1017,6 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       ScrollTrigger.removeEventListener("refresh", onRefreshDone);
       st?.kill();
       tl?.kill();
-      // Restore original heading markup on unmount / reduced-motion switch
-      layers.forEach((layer, i) => {
-        const titleCfg = activeScenes[i]?.title;
-        if (layer && titleCfg) {
-          const titleEl = layer.querySelector<HTMLElement>(titleCfg.titleSelector);
-          if (titleEl) restoreSplitTitle(titleEl);
-        }
-      });
     };
   }, [reduced, stageEnabled, introDone, sceneCount]);
 
@@ -1000,7 +1032,11 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
   return (
     <>
-      <main ref={stageRef} className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden">
+      <main
+        ref={stageRef}
+        className="sticky top-0 z-10 h-[100dvh] min-h-dvh w-full overflow-hidden"
+        style={{ marginBottom: "-100dvh" }}
+      >
         {scenes.map((scene, idx) => (
           <div
             key={scene.config.id}
@@ -1009,7 +1045,68 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
             style={{ zIndex: idx + 1 }}
             className="scene-layer absolute inset-0 h-full w-full overflow-hidden"
           >
-            {scene.node}
+            {scene.config.title && (
+              <div
+                data-scene-title-beat
+                className="scene-title-beat pointer-events-none absolute inset-0 z-40 grid place-items-center px-5 text-center"
+              >
+                <div data-title-beat-haze className="scene-title-beat-haze absolute inset-0">
+                  <div data-title-parallax data-parallax-y="-28" className="scene-title-dunes absolute inset-x-0 bottom-0">
+                    <ArtImage name="tharDunes" sizes="100vw" className="w-full" />
+                  </div>
+                  <div data-title-parallax data-parallax-x="-10" data-parallax-y="-32" className="scene-title-lotus scene-title-lotus-left absolute bottom-0 left-0 w-[clamp(4.5rem,15vw,12rem)]">
+                    <ArtImage name="lotusSpray" sizes="20vw" className="w-full" />
+                  </div>
+                  <div data-title-parallax data-parallax-x="10" data-parallax-y="-40" className="scene-title-lotus scene-title-lotus-right absolute bottom-0 right-0 w-[clamp(4.5rem,15vw,12rem)]">
+                    <ArtImage name="lotusBloom" sizes="20vw" className="w-full" />
+                  </div>
+                </div>
+                <svg data-title-arch className="scene-title-arch absolute" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path data-title-arch-path d="M 115 990 L 115 440 C 115 220 285 86 500 86" />
+                  <path data-title-arch-path d="M 885 990 L 885 440 C 885 220 715 86 500 86" />
+                </svg>
+                <div className="scene-title-particles absolute inset-0" aria-hidden="true">
+                  {makeTitleParticles(scene.config.title.titleId).map((particle, index) => (
+                    <span
+                      key={index}
+                      data-title-particle
+                      data-opacity={particle.opacity}
+                      data-drift-x={particle.driftX}
+                      data-drift-y={particle.driftY}
+                      style={{
+                        left: particle.left,
+                        top: particle.top,
+                        width: particle.size,
+                        height: particle.size,
+                        opacity: 0,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="scene-title-beat-card relative flex w-full flex-col items-center">
+                  <div className="scene-title-divider" aria-hidden="true">
+                    <span data-title-divider-line className="scene-title-divider-line" />
+                    <span data-title-divider-motif className="scene-title-divider-motif">✦</span>
+                    <span data-title-divider-line className="scene-title-divider-line" />
+                  </div>
+                  <h2
+                    id={scene.config.title.titleId}
+                    data-title-beat-text
+                    className="scene-title-beat-text font-heading"
+                  >
+                    <span data-title-shimmer className="scene-title-shimmer" aria-hidden="true" />
+                  </h2>
+                  <div className="scene-title-divider scene-title-divider-bottom" aria-hidden="true">
+                    <span data-title-divider-line className="scene-title-divider-line" />
+                    <span data-title-divider-motif className="scene-title-divider-motif">✦</span>
+                    <span data-title-divider-line className="scene-title-divider-line" />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div data-scene-content className="absolute inset-0 h-full w-full">
+              {scene.node}
+            </div>
           </div>
         ))}
       </main>
@@ -1017,8 +1114,16 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
         ref={spacerRef}
         aria-hidden="true"
         className="pointer-events-none w-full"
-        style={{ height: `${initialTotalVh + 100}vh` }}
-      />
+      >
+        {scenes.map((scene, index) => (
+          <div
+            key={scene.config.id}
+            data-scene-scroll-wrapper={scene.config.id}
+            style={{ height: `${getSceneScrollVh(scene.config, index, sceneCount, isMobile)}dvh` }}
+          />
+        ))}
+        <div data-scene-scroll-end style={{ height: "100dvh" }} />
+      </div>
     </>
   );
 }

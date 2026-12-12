@@ -1,22 +1,8 @@
 export type RevealDirection = "bottom" | "top" | "left" | "right";
 
 export type TitleRevealConfig = {
-  /** Heading element selector scoped inside the scene layer */
-  titleSelector: string;
-  /** Eyebrow label selector (default `.sh-eyebrow`) */
-  eyebrowSelector?: string;
-  /** Ornamental divider selector (default `.sh-divider`) */
-  dividerSelector?: string;
-  /** Title block scroll slice in vh on desktop (default TUNING.titleSlice) */
-  sliceVh?: number;
-  /** Title block scroll slice in vh on mobile (default TUNING.mobileTitleSlice) */
-  mobileSliceVh?: number;
-  /** Per-unit stagger on desktop (default TUNING.titleCharStagger) */
-  stagger?: number;
-  /** Per-unit stagger on mobile (default TUNING.titleWordStagger) */
-  mobileStagger?: number;
-  /** Split granularity on desktop; mobile always uses "word" */
-  mode?: "char" | "word";
+  /** ID shared by the section's aria-labelledby and its title-beat heading */
+  titleId: string;
 };
 
 export type SceneGroupItem = {
@@ -54,21 +40,16 @@ export type SceneConfig = {
  * and ordered mirrored Scene Exits.
  */
 export const TUNING = {
-  titleSlice: 60,
-  mobileTitleSlice: 45,
-  /** Portion of title slice spent revealing (0-70% reveal, 70-100% hold) */
-  titleRevealShare: 0.7,
-  titleCharStagger: 0.03,
-  titleWordStagger: 0.08,
-  titleMode: "char" as "char" | "word",
-  mobileTitleMode: "word" as "char" | "word",
+  /** Scroll distance for each title beat and its content reveal. */
+  titleBeatVh: 220,
+  titleContentStart: 0.8,
   perGroupLength: 55,
   mobilePerGroupLength: 45,
   holdShare: 0.2,
   stagger: 0.12,
-  /** Extra settled dwell (~2 wheel scrolls) after a section finishes before EXIT starts */
-  sceneEndHold: 110,
-  mobileSceneEndHold: 85,
+  /** Two viewport lengths of settled dwell after each completed section. */
+  sceneEndHold: 200,
+  mobileSceneEndHold: 200,
   exitLength: 45,
   mobileExitLength: 34,
   scheduleFlowVh: 240,
@@ -80,21 +61,8 @@ export const TUNING = {
   baseLerp: 0.11,
 } as const;
 
-function makeTitleConfig(
-  titleSelector: string,
-  eyebrowSelector = ".sh-eyebrow",
-  dividerSelector = ".sh-divider",
-): TitleRevealConfig {
-  return {
-    titleSelector,
-    eyebrowSelector,
-    dividerSelector,
-    sliceVh: TUNING.titleSlice,
-    mobileSliceVh: TUNING.mobileTitleSlice,
-    stagger: TUNING.titleCharStagger,
-    mobileStagger: TUNING.titleWordStagger,
-    mode: TUNING.titleMode,
-  };
+function makeTitleConfig(titleId: string): TitleRevealConfig {
+  return { titleId };
 }
 
 /**
@@ -123,7 +91,7 @@ export const SCENES: SceneConfig[] = [
     id: "about",
     navHref: "#about",
     autoFlow: true,
-    title: makeTitleConfig("#about-title", "#about .sh-eyebrow", "#about .sh-divider"),
+    title: makeTitleConfig("about-title"),
     groups: [
       {
         id: "banner-crest",
@@ -157,7 +125,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "events",
     navHref: "#events",
-    title: makeTitleConfig("#exp-title", "#events .sh-eyebrow", "#events .sh-divider"),
+    title: makeTitleConfig("exp-title"),
     groups: [
       {
         id: "intro",
@@ -188,7 +156,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "schedule",
     navHref: "#schedule",
-    title: makeTitleConfig("#schedule-title", "#schedule .sh-eyebrow", "#schedule .sh-divider"),
+    title: makeTitleConfig("schedule-title"),
     groups: [
       {
         id: "intro-mascot",
@@ -208,7 +176,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "speakers",
     navHref: "#speakers",
-    title: makeTitleConfig("#speakers-title", "#speakers .sh-eyebrow", "#speakers .sh-divider"),
+    title: makeTitleConfig("speakers-title"),
     groups: [
       {
         id: "intro-lotus",
@@ -239,7 +207,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "sponsors",
     navHref: "#sponsors",
-    title: makeTitleConfig("#sponsors-title", "#sponsors .sh-eyebrow", "#sponsors .sh-divider"),
+    title: makeTitleConfig("sponsors-title"),
     groups: [
       {
         id: "intro",
@@ -274,7 +242,7 @@ export const SCENES: SceneConfig[] = [
     id: "register",
     navHref: "#register",
     autoFlow: true,
-    title: makeTitleConfig("#register-title", "#register .reg-badge", "#register .sh-divider"),
+    title: makeTitleConfig("register-title"),
     groups: [
       {
         id: "desc",
@@ -301,7 +269,7 @@ export const SCENES: SceneConfig[] = [
     id: "team",
     navHref: "#team",
     autoFlow: true,
-    title: makeTitleConfig("#team-title", "#team .sh-eyebrow", "#team .sh-divider"),
+    title: makeTitleConfig("team-title"),
     groups: [
       {
         id: "intro",
@@ -335,7 +303,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "venue",
     navHref: "#venue",
-    title: makeTitleConfig("#venue-title", "#venue .sh-eyebrow", "#venue .sh-divider"),
+    title: makeTitleConfig("venue-title"),
     groups: [
       {
         id: "address-desc",
@@ -363,7 +331,7 @@ export const SCENES: SceneConfig[] = [
     id: "faq",
     navHref: "#faq",
     autoFlow: true,
-    title: makeTitleConfig("#faq-title", "#faq .sh-eyebrow", "#faq .sh-divider"),
+    title: makeTitleConfig("faq-title"),
     groups: [
       {
         id: "intro",
@@ -388,7 +356,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "contact",
     navHref: "#contact",
-    title: makeTitleConfig("#contact-title", "#contact .sh-eyebrow", "#contact .sh-divider"),
+    title: makeTitleConfig("contact-title"),
     groups: [
       {
         id: "mascot-primary",
@@ -465,19 +433,19 @@ export function getDirectionalOffset(from: RevealDirection, distance = 90, mobil
   }
 }
 
-/** Computes a scene's total scroll length (in vh) from Title slice + group weights + optional flow, 2-scroll end hold & exit. */
+/** Computes each scene's scroll length; title exits overlap the following scene's opening beat. */
 export function getSceneScrollVh(cfg: SceneConfig, index: number, totalScenes: number, mobile: boolean): number {
   const perGroup = mobile ? TUNING.mobilePerGroupLength : TUNING.perGroupLength;
   const hasNext = index < totalScenes - 1;
-  const exitVh = hasNext ? (mobile ? TUNING.mobileExitLength : TUNING.exitLength) : 0;
   const endHoldVh = hasNext ? (mobile ? TUNING.mobileSceneEndHold : TUNING.sceneEndHold) : 0;
 
   if (index === 0) {
-    return (mobile ? TUNING.mobileHomeHoldVh : TUNING.homeHoldVh) + exitVh;
+    return mobile ? TUNING.mobileHomeHoldVh : TUNING.homeHoldVh;
   }
 
-  const titleVh = cfg.title ? (mobile ? (cfg.title.mobileSliceVh ?? TUNING.mobileTitleSlice) : (cfg.title.sliceVh ?? TUNING.titleSlice)) : 0;
+  if (cfg.title) return TUNING.titleBeatVh + endHoldVh;
+
   const groupSum = cfg.groups.reduce((acc, g) => acc + (g.weight ?? 1), 0) * perGroup;
   const flowVh = cfg.hasFlow ? (mobile ? TUNING.mobileScheduleFlowVh : TUNING.scheduleFlowVh) : 0;
-  return Math.round(titleVh + groupSum + flowVh + endHoldVh + exitVh);
+  return Math.round(groupSum + flowVh + endHoldVh);
 }

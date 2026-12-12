@@ -140,6 +140,7 @@ export function Schedule() {
             id="schedule-title"
             eyebrow="Event Schedule"
             title="The Royal Itinerary"
+            titleInBeat={stageEnabled}
             align="left"
             className={cn(
               "z-10 max-lg:text-center [&_.sh-divider]:max-lg:mx-auto [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-title]:max-md:text-[1.7rem]",

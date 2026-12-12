@@ -283,6 +283,7 @@ export function About() {
               id="about-title"
               eyebrow={about.eyebrow}
               title={about.heading}
+              titleInBeat={stageEnabled}
               align="left"
               className="[&_.sh-title]:lg:text-[clamp(1.75rem,3.1vw,2.65rem)] [&_.sh-title]:max-md:text-[1.65rem]"
             />

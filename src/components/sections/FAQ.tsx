@@ -97,6 +97,7 @@ export function FAQ() {
             id="faq-title"
             eyebrow="FAQ"
             title="Questions from the Court"
+            titleInBeat={stageEnabled}
             subtitle="Everything you need to know before you arrive. Still curious? Reach out to us through the contact details below."
             align="left"
             className="[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-sub]:max-md:mt-2 [&_.sh-sub]:max-md:text-xs"

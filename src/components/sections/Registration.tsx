@@ -94,16 +94,20 @@ export function Registration() {
                 <span className={cn("h-2 w-2 animate-pulse rounded-full", status.dot)} aria-hidden="true" />
                 {status.label}
               </span>
-              <h2
-                id="register-title"
-                aria-label="Claim Your Seat in the Royal Court"
-                className="reg-reveal mt-3 font-heading text-[clamp(1.65rem,5vw,3.6rem)] leading-[1.06] text-cream sm:mt-6"
-              >
-                <ScrollTextReveal text="Claim Your Seat in the" />{" "}
-                <span className="text-gold-gradient">
-                  <ScrollTextReveal text="Royal Court" />
-                </span>
-              </h2>
+              <div data-scene-title-source="Claim Your Seat in the Royal Court" className="contents">
+                {!stageEnabled && (
+                  <h2
+                    id="register-title"
+                    aria-label="Claim Your Seat in the Royal Court"
+                    className="reg-reveal mt-3 font-heading text-[clamp(1.65rem,5vw,3.6rem)] leading-[1.06] text-cream sm:mt-6"
+                  >
+                    <ScrollTextReveal text="Claim Your Seat in the" />{" "}
+                    <span className="text-gold-gradient">
+                      <ScrollTextReveal text="Royal Court" />
+                    </span>
+                  </h2>
+                )}
+              </div>
               <OrnamentalDivider className="sh-divider reg-reveal mx-auto mt-2 h-6 sm:mt-4 sm:h-9 lg:mx-0" light />
               <p className="reg-desc reg-reveal mx-auto mt-2 max-w-xl text-xs leading-relaxed text-cream/85 sm:mt-5 sm:text-base lg:mx-0">
                 Join a cohort of builders for an unforgettable bootcamp experience. {registration.statusNote}

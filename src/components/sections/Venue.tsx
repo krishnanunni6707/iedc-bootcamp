@@ -47,6 +47,7 @@ export function Venue() {
             id="venue-title"
             eyebrow="The Venue"
             title={venue.name}
+            titleInBeat={stageEnabled}
             align="left"
             className={cn(stageEnabled && "[&_.sh-title]:max-md:text-[1.75rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />

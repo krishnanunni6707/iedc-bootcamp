@@ -16,6 +16,7 @@ export function SectionHeading({
   light = false,
   className,
   id,
+  titleInBeat = false,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -24,36 +25,44 @@ export function SectionHeading({
   light?: boolean;
   className?: string;
   id?: string;
+  titleInBeat?: boolean;
 }) {
   return (
-    <header className={cn("sh relative", align === "center" ? "text-center" : "text-left", className)}>
+    <header
+      data-scene-title-source={titleInBeat && typeof title === "string" ? title : undefined}
+      className={cn("sh relative", align === "center" ? "text-center" : "text-left", className)}
+    >
       {eyebrow && (
         <p
           className={cn(
-            "sh-eyebrow mb-3 font-accent text-xs font-bold tracking-[0.42em] uppercase sm:text-sm",
+            "sh-eyebrow font-accent text-xs font-bold tracking-[0.42em] uppercase sm:text-sm",
+            titleInBeat ? "mb-1" : "mb-3",
             light ? "text-gold" : "text-terracotta",
           )}
         >
           {eyebrow}
         </p>
       )}
-      <div className="overflow-hidden pb-2">
-        <h2
-          id={id}
-          aria-label={typeof title === "string" ? title : undefined}
-          className={cn(
-            "sh-title font-heading text-[clamp(2.1rem,5.4vw,4rem)] leading-[1.08]",
-            light ? "text-cream" : "text-maroon",
-          )}
-        >
-          {typeof title === "string" ? <ScrollTextReveal text={title} /> : title}
-        </h2>
-      </div>
-      <OrnamentalDivider className={cn("sh-divider mt-3", align === "center" ? "mx-auto" : "")} light={light} />
+      {!titleInBeat && (
+        <div className="overflow-hidden pb-2">
+          <h2
+            id={id}
+            aria-label={typeof title === "string" ? title : undefined}
+            className={cn(
+              "sh-title font-heading text-[clamp(2.1rem,5.4vw,4rem)] leading-[1.08]",
+              light ? "text-cream" : "text-maroon",
+            )}
+          >
+            {typeof title === "string" ? <ScrollTextReveal text={title} /> : title}
+          </h2>
+        </div>
+      )}
+      <OrnamentalDivider className={cn("sh-divider", titleInBeat ? "mt-1" : "mt-3", align === "center" ? "mx-auto" : "")} light={light} />
       {subtitle && (
         <p
           className={cn(
-            "sh-sub mt-5 max-w-2xl text-base leading-relaxed sm:text-lg",
+            "sh-sub max-w-2xl text-base leading-relaxed sm:text-lg",
+            titleInBeat ? "mt-2" : "mt-5",
             align === "center" && "mx-auto",
             light ? "text-cream/85" : "text-ink-soft",
           )}

@@ -162,6 +162,7 @@ export function Speakers() {
             id="speakers-title"
             eyebrow="Speakers & Mentors"
             title="Voices of the Court"
+            titleInBeat={stageEnabled}
             className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1 [&_.sh-divider]:max-md:h-6 [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.3rem)]")}
           />
         </div>

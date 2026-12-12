@@ -72,13 +72,14 @@ export function Contact() {
               xTo={-8}
               yFrom={10}
               yTo={-8}
-              className="absolute right-0 top-2 z-10 hidden w-24 lg:block xl:-right-4 xl:w-28"
+              className="absolute right-0 top-2 z-20 hidden w-24 lg:block xl:-right-4 xl:w-28"
             />
           </div>
           <SectionHeading
             id="contact-title"
             eyebrow="Contact"
             title="Send a Royal Message"
+            titleInBeat={stageEnabled}
             className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />
         </div>

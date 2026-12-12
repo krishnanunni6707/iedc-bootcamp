@@ -120,6 +120,7 @@ export function Experience() {
             id="exp-title"
             eyebrow="What You'll Experience"
             title="Four Pillars of the Bootcamp"
+            titleInBeat={stageEnabled}
             subtitle="Every day is crafted around learning by doing — guided by mentors, fuelled by challenges and celebrated with a community of makers."
             className={
               stageEnabled
