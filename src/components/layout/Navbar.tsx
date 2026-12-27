@@ -18,12 +18,11 @@ const sectionToNav: Record<string, string> = {
   home: "#home",
   about: "#about",
   events: "#events",
-  tracks: "#events",
   schedule: "#schedule",
   speakers: "#schedule",
   sponsors: "",
   register: "",
-  team: "",
+  gallery: "",
   venue: "",
   faq: "#faq",
   contact: "#faq",
@@ -172,8 +171,8 @@ export function Navbar() {
 
   if (!revealed) return null;
 
-  // At rest the dial may only peek as far as the page's side padding, so it never covers content
-  const tuckedOffset = isMobile ? 96 : hasGutter ? 90 : 118;
+  // At rest the dial peeks about as far as the page's side padding: enough for the Menu label, without covering content
+  const tuckedOffset = isMobile ? 124 : hasGutter ? 90 : 118;
 
   return (
     <>
@@ -210,6 +209,7 @@ export function Navbar() {
             activeHref={activeHref}
             theme={activeTheme}
             open={open}
+            peek={(isMobile ? 150 : 148) - tuckedOffset}
             onPeekClick={isMobile ? () => setOpen(true) : undefined}
             onNavigate={isMobile ? () => setOpen(false) : undefined}
           />

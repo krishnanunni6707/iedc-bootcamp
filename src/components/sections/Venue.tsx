@@ -51,11 +51,11 @@ export function Venue() {
             align="left"
             className={cn(stageEnabled && "[&_.sh-title]:max-md:text-[1.75rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />
-          <p className="venue-address mt-5 flex items-start gap-2.5 text-base font-medium text-burgundy sm:gap-3 sm:text-lg max-md:mt-2.5 max-md:text-xs">
+          <p className="venue-address mt-5 flex items-start gap-2.5 text-base font-medium text-burgundy sm:gap-3 sm:text-lg max-md:mt-2.5">
             <MapPin className="mt-0.5 shrink-0 text-terracotta sm:mt-1" size={18} aria-hidden="true" />
             {venue.address}
           </p>
-          <p className="venue-desc mt-3 leading-relaxed text-ink-soft max-md:mt-2 max-md:text-xs">{venue.description}</p>
+          <p className="venue-desc mt-3 leading-relaxed text-ink-soft max-md:mt-2 max-md:text-sm">{venue.description}</p>
           <div className="venue-cta mt-6 max-md:mt-3.5">
             <ButtonLink href={venue.directionsUrl} target="_blank" rel="noopener noreferrer" variant="royal">
               Get Directions <Navigation size={16} aria-hidden="true" />

@@ -97,6 +97,7 @@ function FloatingDockDisk({
   theme = DEFAULT_DOCK_THEME,
   open = true,
   compact = false,
+  peek = 0,
   onNavigate,
   onPeekClick,
 }: {
@@ -107,6 +108,8 @@ function FloatingDockDisk({
   theme?: DockTheme;
   open?: boolean;
   compact?: boolean;
+  /** Pixels of the disk visible while closed; holds the "Menu" label */
+  peek?: number;
   onNavigate?: () => void;
   onPeekClick?: () => void;
 }) {
@@ -116,10 +119,10 @@ function FloatingDockDisk({
   const isSemi = orientation === "semicircle";
   const isVertical = orientation === "vertical";
 
-  const semiRadius = compact ? 116 : 148;
-  const semiArcR = compact ? 70 : 92;
-  const progressR = compact ? 109 : 140;
-  const progressDegSpan = compact ? 40 : 48;
+  const semiRadius = compact ? 150 : 148;
+  const semiArcR = compact ? 98 : 92;
+  const progressR = compact ? 142 : 140;
+  const progressDegSpan = compact ? 34 : 48;
 
   const progressPathRef = useRef<SVGPathElement>(null);
   const progressDotRef = useRef<SVGCircleElement>(null);
@@ -261,6 +264,19 @@ function FloatingDockDisk({
             />
           </svg>
 
+          {/* Vertical label between the progress rim and the screen edge, only while tucked away */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-180 font-accent leading-none font-bold tracking-[0.18em] uppercase transition-opacity duration-200 [writing-mode:vertical-rl]",
+              peek >= 40 ? "text-base" : "text-xs",
+              open ? "opacity-0" : "opacity-100",
+            )}
+            style={{ left: (peek + 9) / 2, color: theme.hubFill }}
+          >
+            Menu
+          </span>
+
           {items.map((item, idx) => {
             const t = count > 1 ? idx / (count - 1) : 0.5;
             const deg = -maxDeg + t * maxDeg * 2;
@@ -272,7 +288,7 @@ function FloatingDockDisk({
               <motion.div
                 key={item.title}
                 animate={{
-                  opacity: open ? 1 : 0.12,
+                  opacity: open ? 1 : 0,
                   scale: open ? 1 : 0.72,
                 }}
                 transition={{
@@ -374,8 +390,8 @@ function IconContainer({
     return mode === "vertical" ? vy - cy : vx - cx;
   });
 
-  const baseSize = compact ? 31 : mode === "2d" ? 36 : 38;
-  const peakSize = compact ? 31 : mode === "2d" ? 54 : 62;
+  const baseSize = compact ? 44 : mode === "2d" ? 36 : 38;
+  const peakSize = compact ? 44 : mode === "2d" ? 54 : 62;
   const reach = mode === "2d" ? 115 : 140;
 
   const widthTransform = useTransform(
@@ -389,8 +405,8 @@ function IconContainer({
     mode === "2d" ? [peakSize, baseSize] : [baseSize, peakSize, baseSize],
   );
 
-  const baseIcon = compact ? 15 : mode === "2d" ? 17 : 18;
-  const peakIcon = compact ? 15 : mode === "2d" ? 25 : 28;
+  const baseIcon = compact ? 19 : mode === "2d" ? 17 : 18;
+  const peakIcon = compact ? 19 : mode === "2d" ? 25 : 28;
   const widthTransformIcon = useTransform(
     distance,
     mode === "2d" ? [0, reach] : [-reach, 0, reach],
@@ -440,7 +456,7 @@ function IconContainer({
               exit={leftTooltip ? { opacity: 0, x: 4, y: "-50%" } : { opacity: 0, y: 2, x: "-50%" }}
               className={cn(
                 "pointer-events-none absolute z-10 w-fit rounded-full border font-accent font-bold whitespace-pre uppercase shadow-[0_8px_20px_-6px_rgba(87,5,11,0.38)] transition-colors duration-300",
-                compact ? "px-2.5 py-0.5 text-[0.58rem] tracking-[0.14em]" : "px-3 py-1 text-[0.66rem] tracking-[0.18em]",
+                compact ? "px-2.5 py-1 text-xs tracking-[0.14em]" : "px-3 py-1 text-[0.66rem] tracking-[0.18em]",
                 theme.tooltipClass,
                 leftTooltip ? (compact ? "right-full top-1/2 mr-2" : "right-full top-1/2 mr-3") : "-top-9 left-1/2",
               )}

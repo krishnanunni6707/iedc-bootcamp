@@ -405,10 +405,10 @@ export function OrbitTimeline({
         const x = g.cx + r * Math.cos(a);
         const y = g.cy + r * Math.sin(a);
         el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(var(--ot-k))`;
-        // Gently dim node opacity as it passes through the top 12 o'clock label gap so phase titles remain crisp
+        // Hide a node while it passes through the top 12 o'clock label gap so phase titles remain crisp
         if (L.showYears && i !== L.sel && f.yi < nodesShown) {
           const dTop = Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)));
-          el.style.opacity = dTop < 0.28 ? "0.26" : "";
+          el.style.opacity = dTop < 0.28 ? "0" : "";
         } else if (f.yi < nodesShown) {
           el.style.opacity = "";
         }

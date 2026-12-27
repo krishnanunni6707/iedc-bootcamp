@@ -121,12 +121,12 @@ export function Experience() {
           <SectionHeading
             id="exp-title"
             eyebrow="What You'll Experience"
-            title="Four Pillars of the Bootcamp"
+            title="Events of the Night"
             titleInBeat={stageEnabled}
-            subtitle="Every day is crafted around learning by doing — guided by mentors, fuelled by challenges and celebrated with a community of makers."
+            subtitle="From exciting challenges and inspiring talks to music and a campfire under the stars, one night holds it all."
             className={
               stageEnabled
-                ? "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.4rem)] [&_.sh-sub]:mt-3 [&_.sh-sub]:max-md:mt-1.5 [&_.sh-sub]:max-md:text-xs [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-7"
+                ? "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.4rem)] [&_.sh-sub]:mt-3 [&_.sh-sub]:max-md:mt-1.5 [&_.sh-sub]:max-md:text-sm [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-7"
                 : undefined
             }
           />
@@ -135,12 +135,12 @@ export function Experience() {
             className={cn(
               "exp-grid relative z-10 grid",
               stageEnabled
-                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-5 max-md:mt-3.5 max-md:grid-cols-2 max-md:gap-2 [&_.exp-card>div]:max-md:px-2.5 [&_.exp-card>div]:max-md:pb-3.5 [&_.exp-card>div]:max-md:pt-4 [&_.exp-card_h3]:max-md:text-[0.95rem] [&_.exp-card_p]:max-md:mt-1 [&_.exp-card_p]:max-md:text-[10.5px] [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.grid]:max-md:mb-2 [&_.exp-card_span.grid]:max-md:h-10 [&_.exp-card_span.grid]:max-md:w-10"
-                : "mt-16 gap-7 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6",
+                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-5 xl:gap-4 xl:[&_.exp-card>div]:px-4 xl:[&_.exp-card_h3]:text-xl max-md:mt-3.5 max-md:grid-cols-2 max-md:gap-2 [&_.exp-card>div]:max-md:px-2.5 [&_.exp-card>div]:max-md:pb-3.5 [&_.exp-card>div]:max-md:pt-4 [&_.exp-card_h3]:max-md:text-[0.95rem] [&_.exp-card_p]:max-md:mt-1 [&_.exp-card_p]:max-md:text-sm [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.grid]:max-md:mb-2 [&_.exp-card_span.grid]:max-md:h-10 [&_.exp-card_span.grid]:max-md:w-10"
+                : "mt-16 gap-7 sm:grid-cols-2 xl:grid-cols-5 xl:gap-4 xl:[&_.exp-card>div]:px-4 xl:[&_.exp-card_h3]:text-xl",
             )}
           >
             {experiences.map((e, i) => (
-              <div key={e.title} className="exp-cell">
+              <div key={e.title} className="exp-cell max-xl:last:odd:col-span-full max-xl:last:odd:mx-auto max-xl:last:odd:w-1/2">
                 <FeatureCard title={e.title} description={e.description} Icon={iconMap[e.icon]} index={i} />
               </div>
             ))}

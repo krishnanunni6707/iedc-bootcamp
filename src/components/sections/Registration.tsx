@@ -5,7 +5,7 @@ import { Check, ExternalLink } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { useSectionScroll } from "@/components/animation/ScrollController";
 import { useSceneState } from "@/hooks/useSceneState";
-import { registration } from "@/data/event";
+import { eventInfo, registration } from "@/data/event";
 import { cn } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { OrnamentalDivider } from "@/components/ui/OrnamentalDivider";
@@ -90,7 +90,8 @@ export function Registration() {
             </div>
 
             <div data-scene-side={stageEnabled ? "right" : undefined} className="text-center lg:text-left">
-              <span className="reg-badge reg-reveal inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/50 px-3 py-1 font-accent text-[0.65rem] font-bold tracking-[0.2em] uppercase sm:px-4 sm:py-1.5 sm:text-xs">
+              {stageEnabled && <p className="mb-2 font-heading text-[clamp(1.6rem,2.8vw,2.4rem)] leading-tight text-gold">Registration</p>}
+              <span className="reg-badge reg-reveal inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/50 px-3 py-1 font-accent text-xs font-bold tracking-[0.2em] uppercase sm:px-4 sm:py-1.5 sm:text-xs">
                 <span className={cn("h-2 w-2 animate-pulse rounded-full", status.dot)} aria-hidden="true" />
                 {status.label}
               </span>
@@ -109,10 +110,10 @@ export function Registration() {
                 )}
               </div>
               <OrnamentalDivider className="sh-divider reg-reveal mx-auto mt-2 h-6 sm:mt-4 sm:h-9 lg:mx-0" light />
-              <p className="reg-desc reg-reveal mx-auto mt-2 max-w-xl text-xs leading-relaxed text-cream/85 sm:mt-5 sm:text-base lg:mx-0">
-                Join a cohort of builders for an unforgettable bootcamp experience. {registration.statusNote}
+              <p className="reg-desc reg-reveal mx-auto mt-2 max-w-xl text-sm leading-relaxed text-cream/85 sm:mt-5 sm:text-base lg:mx-0">
+                {eventInfo.audience}. {eventInfo.dateLabel}, {eventInfo.venueLabel}. {registration.statusNote}
               </p>
-              <ul className="reg-perks reg-reveal mx-auto mt-3 grid max-w-xl grid-cols-2 gap-x-3 gap-y-2 text-left text-[11.5px] sm:mt-6 sm:gap-2.5 sm:text-base lg:mx-0">
+              <ul className="reg-perks reg-reveal mx-auto mt-3 grid max-w-xl grid-cols-2 gap-x-3 gap-y-2 text-left text-sm sm:mt-6 sm:gap-2.5 sm:text-base lg:mx-0">
                 {registration.perks.map((p) => (
                   <li key={p} className="flex items-start gap-2 text-cream/90 sm:items-center sm:gap-3">
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-burgundy sm:mt-0 sm:h-6 sm:w-6">
@@ -122,7 +123,6 @@ export function Registration() {
                   </li>
                 ))}
               </ul>
-              <p className="reg-fee reg-reveal mt-3 font-accent text-xs tracking-wider text-gold/90 sm:mt-6 sm:text-sm">{registration.fee}</p>
               <div className="reg-cta reg-reveal mt-4 flex flex-col items-center gap-2 sm:mt-8 sm:flex-row sm:gap-3 lg:items-center">
                 {url ? (
                   <ButtonLink href={url} target="_blank" rel="noopener noreferrer" variant="gold" className="shrink-0 whitespace-nowrap">
@@ -131,7 +131,7 @@ export function Registration() {
                 ) : (
                   <>
                     <Button type="button" variant="gold" disabled className="shrink-0 whitespace-nowrap">
-                      Register Now <ExternalLink size={16} aria-hidden="true" />
+                      Opening Soon
                     </Button>
                     <span className="text-sm text-cream/70">The registration link will be shared soon.</span>
                   </>

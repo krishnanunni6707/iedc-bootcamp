@@ -1,3 +1,6 @@
+import { speakers } from "@/data/speakers";
+import { otherSponsors, titleSponsor } from "@/data/sponsors";
+
 export type RevealDirection = "bottom" | "top" | "left" | "right";
 
 export type TitleRevealConfig = {
@@ -31,7 +34,7 @@ export type SceneConfig = {
   groups: SceneGroup[];
   /** Continuous internal vertical flow scroll (Schedule itinerary) */
   hasFlow?: boolean;
-  /** Gentle internal pan only when content height exceeds 100dvh (e.g. mobile About/Team/FAQ) */
+  /** Gentle internal pan only when content height exceeds 100dvh (e.g. mobile About/Gallery/FAQ) */
   autoFlow?: boolean;
 };
 
@@ -75,16 +78,19 @@ function makeTitleConfig(titleId: string): TitleRevealConfig {
 
 /**
  * Master scene order, Title-First configs, and small sequential reveal groups
- * (1-2 pieces per group; row/set for Team & FAQ).
+ * (1-2 pieces per group; row/set for Gallery & FAQ).
  */
-export const SCENES: SceneConfig[] = [
+const ALL_SCENES: SceneConfig[] = [
   {
     id: "home",
     navHref: "#home",
     groups: [
       {
         id: "title",
-        items: [{ selector: "#hero-title", from: "top", distance: 90 }],
+        items: [
+          { selector: "#hero-title", from: "top", distance: 90 },
+          { selector: ".hero-info", from: "bottom", distance: 60 },
+        ],
       },
       {
         id: "hero-props",
@@ -169,11 +175,11 @@ export const SCENES: SceneConfig[] = [
     title: makeTitleConfig("schedule-title"),
     groups: [
       {
-        id: "intro-mascot",
+        id: "intro-list",
         weight: 0.85,
         items: [
           { selector: "#schedule .sh-sub", from: "bottom", distance: 70 },
-          { selector: "#schedule .mascot-idle", from: "top", kind: "mascotDrop" },
+          { selector: ".schedule-list", from: "left", distance: 80 },
         ],
       },
       {
@@ -262,11 +268,8 @@ export const SCENES: SceneConfig[] = [
         items: [{ selector: ".reg-desc", from: "bottom", distance: 75 }],
       },
       {
-        id: "perks-fee",
-        items: [
-          { selector: ".reg-perks", from: "bottom", distance: 95 },
-          { selector: ".reg-fee", from: "bottom", distance: 70 },
-        ],
+        id: "perks",
+        items: [{ selector: ".reg-perks", from: "bottom", distance: 95 }],
       },
       {
         id: "cta-mascot",
@@ -278,37 +281,19 @@ export const SCENES: SceneConfig[] = [
     ],
   },
   {
-    id: "team",
-    navHref: "#team",
+    id: "gallery",
+    navHref: "#gallery",
     autoFlow: true,
-    title: makeTitleConfig("team-title"),
+    title: makeTitleConfig("gallery-title"),
     groups: [
       {
         id: "intro",
         weight: 0.8,
-        items: [{ selector: "#team .sh-sub", from: "bottom", distance: 70 }],
+        items: [{ selector: "#gallery .sh-sub", from: "bottom", distance: 70 }],
       },
       {
-        id: "faculty-row",
-        items: [
-          { selector: ".team-group:nth-child(1) .team-row-head", from: "bottom", distance: 75 },
-          { selector: ".team-group:nth-child(1) .team-member", from: "bottom", distance: 100 },
-        ],
-      },
-      {
-        id: "iedc-row",
-        items: [
-          { selector: ".team-group:nth-child(2) .team-row-head", from: "bottom", distance: 75 },
-          { selector: ".team-group:nth-child(2) .team-member", from: "bottom", distance: 100 },
-        ],
-      },
-      {
-        id: "student-row",
-        weight: 1.15,
-        items: [
-          { selector: ".team-group:nth-child(3) .team-row-head", from: "bottom", distance: 75 },
-          { selector: ".team-group:nth-child(3) .team-member", from: "bottom", distance: 100 },
-        ],
+        id: "photos",
+        items: [{ selector: ".gallery-item", from: "bottom", distance: 100 }],
       },
     ],
   },
@@ -429,6 +414,14 @@ export const SCENES: SceneConfig[] = [
     ],
   },
 ];
+
+const EMPTY_SECTIONS = new Set([
+  ...(speakers.length ? [] : ["speakers"]),
+  ...(titleSponsor || otherSponsors.length ? [] : ["sponsors"]),
+]);
+
+/** Sections with nothing to show yet are left out of the page. */
+export const SCENES = ALL_SCENES.filter((s) => !EMPTY_SECTIONS.has(s.id));
 
 /** Converts direction + desktop travel distance into viewport-scaled deterministic (x, y) offset. */
 export function getDirectionalOffset(from: RevealDirection, distance = 90, mobile = false): { x: number; y: number } {

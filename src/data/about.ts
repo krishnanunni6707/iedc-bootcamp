@@ -1,46 +1,44 @@
-export const about = {
-  heading: "A Journey Beyond Classrooms",
-  eyebrow: "About the Bootcamp",
-  intro:
-    "This is where new friendships are formed, ideas come alive, and your college journey gets a whole new beginning!",
-  purpose:
-    "The IEDC Bootcamp at Adi Shankara Institute of Engineering & Technology is an immersive overnight experience designed exclusively for first-year students. It brings together curious minds, creative thinkers and aspiring innovators for a night of exploration, collaboration and discovery",
-  mission:
-    "Nurture a culture of innovation and entrepreneurship by bridging academic learning with hands-on industry practice.",
-  vision:
-    "A campus where every student believes they can build something that matters — and knows exactly how to begin.",
-  whyJoin: [
-    "Build real projects with guidance from mentors",
-    "Learn the tools used by startups and product teams",
-    "Collaborate with makers across departments and colleges",
-    "Pitch your ideas and get actionable feedback",
-  ],
-  stats: [
-    { value: "3", label: "Days*" },
-    { value: "7", label: "Tracks" },
-    { value: "20+", label: "Sessions*" },
-  ],
-};
-
+/** The five events of the night; the activity count on the site follows this list. */
 export const experiences = [
   {
-    title: "Hands-on Workshops",
-    description: "Roll up your sleeves in guided build sessions — from first line of code to working demo.",
-    icon: "Hammer",
+    title: "Icebreakers & Team Challenges",
+    description: "Meet your batch through quick games, then take on challenges as a team.",
+    icon: "Users",
   },
   {
-    title: "Expert Sessions",
-    description: "Hear from founders, engineers and investors who have walked the path you are starting on.",
+    title: "Interactive Talk Sessions",
+    description: "Inspiring conversations about innovation and entrepreneurship, not lectures.",
     icon: "Mic2",
   },
   {
-    title: "Exciting Challenges",
-    description: "Compete in ideathons and build sprints that test creativity, speed and teamwork.",
-    icon: "Trophy",
+    title: "Innovation & Idea Pitching",
+    description: "Shape an idea with your team and pitch it to the room.",
+    icon: "Lightbulb",
   },
   {
-    title: "Network & Grow",
-    description: "Meet peers, mentors and the wider startup community — connections that outlast the bootcamp.",
-    icon: "Users",
+    title: "Musical Night",
+    description: "Music and laughter that carry on well into the night.",
+    icon: "Music",
+  },
+  {
+    title: "Campfire",
+    description: "Gather around a lively campfire and bond under the stars.",
+    icon: "Flame",
   },
 ] as const;
+
+export const about = {
+  heading: "More Than a Camp, an Experience to Remember",
+  eyebrow: "About the Bootcamp",
+  intro:
+    "This is where new friendships are formed, ideas come alive, and your college journey gets a whole new beginning!",
+  story: [
+    "The IEDC Bootcamp at Adi Shankara Institute of Engineering & Technology is an immersive overnight experience designed exclusively for first-year students of ASIET. It brings together curious minds, creative thinkers and aspiring innovators for a night of exploration, collaboration and discovery.",
+    "Step beyond the classroom, connect with like-minded people, explore the world of innovation and entrepreneurship, and experience learning in an entirely different way.",
+    "From exciting challenges and inspiring interactions to creative showcases and unforgettable moments, the experience continues well into the night with a lively campfire, music, laughter and bonding under the stars.",
+  ],
+  stats: [
+    { value: "1", label: "Day" },
+    { value: String(experiences.length), label: "Activities" },
+  ],
+};

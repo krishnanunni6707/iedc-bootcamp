@@ -10,7 +10,7 @@ import { useSceneState } from "@/hooks/useSceneState";
 import { getSceneFrame, subscribeSceneFrame } from "@/lib/sceneState";
 import { SCENES } from "@/data/scenes";
 import { speakers, type Person } from "@/data/speakers";
-import { cn, initials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { LinkedinIcon } from "@/components/ui/BrandIcons";
 import { ArtImage } from "@/components/ui/ArtImage";
@@ -32,13 +32,12 @@ export function Portrait({ person, size = "lg" }: { person: Person; size?: "lg" 
           {person.image ? (
             <Image src={person.image} alt={`Portrait of ${person.name}`} fill sizes="240px" className="object-cover" loading="lazy" />
           ) : (
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,#F8C77E_0%,#EE9A55_60%,#B95631_100%)]" role="img" aria-label={`Placeholder portrait for ${person.name}`}>
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,#F8C77E_0%,#EE9A55_60%,#B95631_100%)]" aria-hidden="true">
               <div className="pattern-jaali absolute inset-0 opacity-40" />
               <svg viewBox="0 0 100 120" className="absolute inset-x-0 bottom-0 w-full" aria-hidden="true">
                 <circle cx="50" cy="48" r="20" fill="#800D12" opacity="0.85" />
                 <path d="M12 120 C 14 88 32 76 50 76 C 68 76 86 88 88 120 Z" fill="#800D12" opacity="0.85" />
               </svg>
-              {lg && <span className="absolute left-1/2 top-[33%] -translate-x-1/2 font-display text-2xl text-burgundy">{initials(person.name)}</span>}
             </div>
           )}
         </div>
@@ -167,8 +166,8 @@ export function Speakers() {
             className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1 [&_.sh-divider]:max-md:h-6 [&_.sh-title]:lg:text-[clamp(2rem,4vw,3.3rem)]")}
           />
         </div>
-        <p className={cn("sh-sub mx-auto max-w-2xl text-center leading-relaxed text-ink-soft", stageEnabled ? "mt-1.5 text-sm sm:text-base max-md:mt-1 max-md:text-xs max-md:line-clamp-2" : "mt-1 text-base sm:text-lg")}>
-          Founders, engineers and mentors who will guide you through the bootcamp. Speaker details will be announced soon.
+        <p className={cn("sh-sub mx-auto max-w-2xl text-center leading-relaxed text-ink-soft", stageEnabled ? "mt-1.5 text-sm sm:text-base max-md:mt-1" : "mt-1 text-base sm:text-lg")}>
+          Founders, engineers and mentors who will guide you through the bootcamp.
         </p>
         <ul
           className={cn(
@@ -187,16 +186,16 @@ export function Speakers() {
                 <Portrait person={s} />
               </div>
               <h3 className={cn("font-heading text-maroon", stageEnabled ? "mt-3 text-xl max-md:mt-1.5 max-md:text-sm" : "mt-6 text-2xl")}>{s.name}</h3>
-              <p className="mt-1 font-accent text-xs font-bold tracking-[0.18em] text-terracotta uppercase max-md:mt-0.5 max-md:text-[0.6rem] max-md:tracking-[0.12em]">{s.designation}</p>
-              {s.organization && <p className="mt-0.5 text-sm font-medium text-burgundy max-md:text-[11px]">{s.organization}</p>}
-              {s.bio && <p className={cn("mx-auto max-w-[260px] text-ink-soft", stageEnabled ? "mt-1.5 text-xs leading-snug max-md:mt-0.5 max-md:line-clamp-2 max-md:text-[10.5px]" : "mt-3 text-sm leading-relaxed")}>{s.bio}</p>}
+              <p className="mt-1 font-accent text-xs font-bold tracking-[0.18em] text-terracotta uppercase max-md:mt-0.5 max-md:tracking-[0.06em]">{s.designation}</p>
+              {s.organization && <p className="mt-0.5 text-sm font-medium text-burgundy">{s.organization}</p>}
+              {s.bio && <p className={cn("mx-auto max-w-[260px] text-ink-soft", stageEnabled ? "mt-1.5 text-sm leading-snug max-md:mt-0.5" : "mt-3 text-sm leading-relaxed")}>{s.bio}</p>}
               {s.link && (
                 <a
                   href={s.link}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${s.name} on LinkedIn`}
-                  className="mt-4 inline-grid h-10 w-10 place-items-center rounded-full border-2 border-gold-deep/60 text-maroon transition hover:border-maroon hover:bg-maroon hover:text-gold max-md:mt-1.5 max-md:h-7 max-md:w-7"
+                  className="mt-4 inline-grid h-11 w-11 place-items-center rounded-full border-2 border-gold-deep/60 text-maroon transition hover:border-maroon hover:bg-maroon hover:text-gold max-md:mt-1.5"
                 >
                   <LinkedinIcon width={14} height={14} />
                 </a>
