@@ -1171,13 +1171,14 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
                 className="scene-title-beat pointer-events-none absolute inset-0 z-40 grid place-items-center px-5 text-center"
               >
                 <div data-title-beat-haze className="scene-title-beat-haze absolute inset-0">
-                  <div data-title-parallax data-parallax-y="-28" className="scene-title-dunes absolute inset-x-0 bottom-0">
+                  {/* Set past the screen edges by more than the drift and zoom, so no parchment shows underneath */}
+                  <div data-title-parallax data-parallax-y="-28" className="scene-title-dunes absolute -inset-x-[3%] bottom-[calc(-28px-4%)]">
                     <ArtImage name="tharDunes" sizes="100vw" className="w-full" />
                   </div>
-                  <div data-title-parallax data-parallax-x="-10" data-parallax-y="-32" className="scene-title-lotus scene-title-lotus-left absolute bottom-0 left-0 w-[clamp(4.5rem,15vw,12rem)]">
+                  <div data-title-parallax data-parallax-x="-10" data-parallax-y="-32" className="scene-title-lotus scene-title-lotus-left absolute -bottom-8 left-0 w-[clamp(4.5rem,15vw,12rem)]">
                     <ArtImage name="lotusSpray" sizes="20vw" className="w-full" />
                   </div>
-                  <div data-title-parallax data-parallax-x="10" data-parallax-y="-40" className="scene-title-lotus scene-title-lotus-right absolute bottom-0 right-0 w-[clamp(4.5rem,15vw,12rem)]">
+                  <div data-title-parallax data-parallax-x="10" data-parallax-y="-40" className="scene-title-lotus scene-title-lotus-right absolute -bottom-10 right-0 w-[clamp(4.5rem,15vw,12rem)]">
                     <ArtImage name="lotusBloom" sizes="20vw" className="w-full" />
                   </div>
                 </div>

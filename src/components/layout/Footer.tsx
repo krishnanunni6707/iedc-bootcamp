@@ -40,8 +40,9 @@ export function Footer() {
         data-flow-track={stageEnabled ? "footer" : undefined}
         className={cn(stageEnabled && "flex min-h-full flex-col justify-end")}
       >
-      {/* painted fort panorama rising out of the parchment; its border band leads into the maroon footer */}
-      <div aria-hidden="true" className="relative -mb-px h-[clamp(56px,10vw,210px)] shrink-0 overflow-hidden">
+      {/* painted fort panorama rising out of the parchment; its border band leads into the maroon footer.
+          12.5vw is the artwork's own 8:1 shape, so the domes are never cropped */}
+      <div aria-hidden="true" className="relative -mb-px h-[max(56px,12.5vw)] shrink-0 overflow-hidden">
         <div className="footer-skyline absolute inset-0">
           <Image
             src={artwork.panorama.src}
@@ -53,11 +54,11 @@ export function Footer() {
           />
         </div>
       </div>
-      <div className={cn("bg-maroon-silk relative pt-4 sm:pt-6", stageEnabled ? "pb-14 sm:pb-6" : "pb-10")}>
+      <div className={cn("bg-maroon-silk relative overflow-hidden pt-4 sm:pt-6", stageEnabled ? "pb-14 sm:pb-6" : "pb-10")}>
         <Mandala className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="footer-title text-center">
-            <TitleLogo className={cn("mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(44vw,175px)] sm:w-[min(48vw,230px)]" : "w-[min(72vw,340px)]")} />
+            <TitleLogo className={cn("footer-logo mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(44vw,175px)] sm:w-[min(48vw,230px)]" : "w-[min(72vw,340px)]")} />
             <p className="mt-1.5 font-accent text-[0.62rem] font-bold tracking-[0.35em] text-gold/90 sm:mt-2 sm:text-xs sm:tracking-[0.45em]">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
             <OrnamentalDivider className="mx-auto mt-1.5 h-6 sm:mt-3 sm:h-9" light />
           </div>
@@ -71,7 +72,7 @@ export function Footer() {
             </div>
             <nav className="footer-col" aria-label="Footer">
               <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Quick Links</h2>
-              <ul className="mt-2.5 space-y-1.5 text-xs sm:mt-4 sm:space-y-2.5 sm:text-base">
+              <ul className="mt-2.5 space-y-1.5 text-xs sm:mt-4 sm:space-y-2.5 sm:text-base lg:columns-2">
                 {[...navLinks, { label: "Register", href: "#register" }, { label: "Venue", href: "#venue" }].map((l) => (
                   <li key={l.href}>
                     <a href={l.href} className="text-cream/80 transition hover:text-gold">

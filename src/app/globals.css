@@ -516,6 +516,17 @@ html.js #hero-title .title-logo {
 }
 
 /* Phones on their side (and very short phones): no room for props around the content */
+/* Footer on laptop-height screens: tighten it so the whole palace stays in view */
+@media (min-width: 1024px) and (max-height: 800px) {
+  [data-scene-layer="footer"] .footer-logo {
+    width: 24svh;
+  }
+  [data-scene-layer="footer"] .footer-bottom {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+  }
+}
+
 @media (max-height: 500px) {
   .speakers-moons,
   .speakers-lamps,
