@@ -122,16 +122,17 @@ export function Schedule() {
       aria-labelledby="schedule-title"
       className={cn(
         "bg-cream-paper relative overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center overflow-hidden pb-4 pt-[var(--nav-h)] sm:pb-6" : "pb-24 pt-24 sm:pt-32",
+        stageEnabled ? "flex h-full flex-col overflow-hidden pb-4 pt-[var(--nav-h)] sm:pb-6" : "pb-24 pt-24 sm:pt-32",
       )}
     >
       <div aria-hidden="true" className="pattern-jaali pointer-events-none absolute inset-0 opacity-25" />
 
       {/* Left Title + Mascot | Right/Center Click-to-Explore Royal Orbit Timeline */}
       <div
+        data-flow-track={stageEnabled ? "schedule" : undefined}
         className={cn(
           "relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-3 px-5 sm:gap-6 sm:px-8 lg:grid-cols-[minmax(220px,295px)_1fr] lg:gap-8",
-          stageEnabled && "min-h-0 flex-1",
+          stageEnabled && "shrink-0 grow content-center",
         )}
       >
         {/* Left: Title Reveal + Pointing Character with Lottie aura (matches all other sections) */}
@@ -168,7 +169,7 @@ export function Schedule() {
         <div
           className={cn(
             "schedule-orbit-stage relative w-full",
-            stageEnabled ? "h-[min(56svh,440px)] sm:h-[min(64svh,560px)] lg:h-[min(78svh,700px)]" : "h-[580px]",
+            stageEnabled ? "h-[min(56svh,440px)] min-h-[360px] sm:h-[min(64svh,560px)] lg:h-[min(78svh,700px)]" : "h-[580px]",
           )}
         >
           <OrbitTimeline

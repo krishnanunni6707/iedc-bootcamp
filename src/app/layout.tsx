@@ -29,7 +29,7 @@ export const viewport: Viewport = {
  * Runs before first paint: decides whether the intro plays (once per session)
  * so returning visitors never see the intro overlay flash.
  */
-const introBootScript = `(function(){try{if('scrollRestoration'in history)history.scrollRestoration='manual';window.scrollTo(0,0);var d=document.documentElement;d.classList.add('js');if(sessionStorage.getItem('${INTRO_SESSION_KEY}')){d.dataset.intro='skip'}else{d.dataset.intro='playing'}}catch(e){}})();`;
+const introBootScript = `(function(){try{if('scrollRestoration'in history)history.scrollRestoration='manual';window.scrollTo(0,0);var d=document.documentElement;d.classList.add('js');if(sessionStorage.getItem('${INTRO_SESSION_KEY}')){d.dataset.intro='skip';d.classList.add('revisit')}else{d.dataset.intro='playing';sessionStorage.setItem('${INTRO_SESSION_KEY}','1')}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

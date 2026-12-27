@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Mail, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { drawStrokes } from "@/lib/animations";
 import { useSectionScroll } from "@/components/animation/ScrollController";
@@ -26,7 +26,6 @@ export function Contact() {
 
   const cards = [
     { label: "Email", value: contact.email, href: `mailto:${contact.email}`, Icon: Mail },
-    { label: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, "")}`, Icon: Phone },
   ];
 
   return (
@@ -36,21 +35,21 @@ export function Contact() {
       aria-labelledby="contact-title"
       className={cn(
         "bg-parchment relative overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-6 pt-[var(--nav-h)]" : "pb-32 pt-8 sm:pb-40",
+        stageEnabled ? "flex h-full flex-col justify-center-safe pb-6 pt-[var(--nav-h)]" : "pb-32 pt-8 sm:pb-40",
       )}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute inset-x-0 bottom-0 opacity-55 [mask-image:linear-gradient(to_top,#000_62%,transparent)]">
           <ArtImage name="cloudHorizon" sizes="100vw" className="mx-auto w-[min(100vw,1560px)]" />
         </div>
-        <div data-scene-side={stageEnabled ? "left" : undefined} className="contact-camel absolute bottom-[3%] left-[2%] hidden w-[min(16vw,220px)] opacity-85 lg:block">
+        <div data-scene-side={stageEnabled ? "left" : undefined} className="contact-camel absolute bottom-[3%] left-20 hidden w-[min(16vw,18svh,220px)] opacity-85 lg:block">
           <ArtImage name="royalCamel" sizes="220px" className="w-full -scale-x-100 drop-shadow-[0_16px_22px_rgba(87,5,11,0.24)]" />
         </div>
-        <div data-scene-side={stageEnabled ? "right" : undefined} className="contact-elephant absolute bottom-[3%] right-[2%] hidden w-[min(16vw,220px)] opacity-85 lg:block">
+        <div data-scene-side={stageEnabled ? "right" : undefined} className="contact-elephant absolute bottom-[3%] right-20 hidden w-[min(16vw,18svh,220px)] opacity-85 lg:block">
           <ArtImage name="elephantWalking" sizes="220px" className="w-full -scale-x-100 drop-shadow-[0_16px_22px_rgba(87,5,11,0.24)]" />
         </div>
       </div>
-      <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8 [perspective:1000px]">
+      <div data-flow-track={stageEnabled ? "contact" : undefined} className="relative mx-auto w-full max-w-6xl px-5 sm:px-8 [perspective:1000px]">
         <div className={cn("relative", !stageEnabled && "isolate z-30 pb-10 pt-3 lg:sticky lg:top-0")}>
           {!stageEnabled && (
             <div
@@ -72,7 +71,7 @@ export function Contact() {
               xTo={-8}
               yFrom={10}
               yTo={-8}
-              className="absolute right-0 top-2 z-20 hidden w-24 lg:block xl:-right-4 xl:w-28"
+              className="absolute bottom-3 right-0 z-20 hidden w-[min(6rem,14svh)] lg:block xl:w-[min(7rem,14svh)]"
             />
           </div>
           <SectionHeading
@@ -83,7 +82,7 @@ export function Contact() {
             className={cn("z-10", stageEnabled && "[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6")}
           />
         </div>
-        <div className={cn("relative z-10 grid gap-3 sm:gap-4 md:grid-cols-2", stageEnabled ? "mt-4 sm:mt-6" : "mt-12 gap-5")}>
+        <div className={cn("relative z-10 grid gap-3 sm:gap-4", stageEnabled ? "mt-4 sm:mt-6" : "mt-12 gap-5")}>
           {cards.map(({ label, value, href, Icon }) => (
             <a
               key={label}

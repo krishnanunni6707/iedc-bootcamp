@@ -85,18 +85,25 @@ export function Navbar() {
   const { stageEnabled, activeId } = useSceneState();
   const [fallbackActiveId, setFallbackActiveId] = useState("home");
   const [isMobile, setIsMobile] = useState(false);
+  const [hasGutter, setHasGutter] = useState(false);
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
+    const gutter = window.matchMedia("(min-width: 1340px)");
     const sync = () => {
       setIsMobile(mq.matches);
+      setHasGutter(gutter.matches);
       setOpen(false);
     };
     sync();
     mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    gutter.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      gutter.removeEventListener("change", sync);
+    };
   }, []);
 
   const cancelClose = useCallback(() => {
@@ -165,7 +172,8 @@ export function Navbar() {
 
   if (!revealed) return null;
 
-  const tuckedOffset = isMobile ? 84 : 90;
+  // At rest the dial may only peek as far as the page's side padding, so it never covers content
+  const tuckedOffset = isMobile ? 96 : hasGutter ? 90 : 118;
 
   return (
     <>
@@ -173,13 +181,14 @@ export function Navbar() {
       {isMobile && open && (
         <div
           aria-hidden="true"
+          data-site-menu
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"
         />
       )}
 
       {/* Unified Semi-Circular Disk Navbar: peeking crescent + progress rim at rest; glides out cleanly on hover (desktop) or tap (mobile) */}
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center">
+      <div data-site-menu className="pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center">
         <motion.div
           initial={false}
           animate={{ x: open ? 0 : tuckedOffset }}
@@ -187,6 +196,8 @@ export function Navbar() {
           onPointerEnter={isMobile ? undefined : openNow}
           onPointerLeave={isMobile ? undefined : scheduleClose}
           onFocusCapture={openNow}
+          // A tap inside also blurs the last used link, which would close the menu again
+          onClickCapture={cancelClose}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) scheduleClose();
           }}

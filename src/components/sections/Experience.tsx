@@ -33,7 +33,7 @@ export function Experience() {
       aria-labelledby="exp-title"
       className={cn(
         "bg-parchment relative overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-6 pt-[var(--nav-h)]" : "py-24 sm:py-32",
+        stageEnabled ? "flex h-full flex-col justify-center-safe pb-6 pt-[var(--nav-h)]" : "py-24 sm:py-32",
       )}
     >
       {/* Golden sunrise cloud horizon (`cloud.png`) & palace gate component placed naturally (not stretched full width) */}
@@ -53,7 +53,7 @@ export function Experience() {
         yTo={-130}
         rotateFrom={0}
         rotateTo={-10}
-        className="pointer-events-none absolute -left-8 top-8 z-20 w-20 opacity-85 sm:-left-12 sm:top-16 sm:w-36 lg:w-52"
+        className="exp-marigold pointer-events-none absolute -left-8 top-8 z-0 w-20 opacity-85 sm:-left-12 sm:top-16 sm:w-28 lg:w-52"
       >
         <div data-scene-side={stageEnabled ? "left" : undefined}>
           <ArtImage name="marigolds" sizes="220px" className="w-full" />
@@ -65,7 +65,7 @@ export function Experience() {
         yTo={-100}
         rotateFrom={0}
         rotateTo={8}
-        className="pointer-events-none absolute -right-7 bottom-6 z-20 w-24 opacity-85 sm:-right-12 sm:bottom-14 sm:w-44 lg:w-56"
+        className="pointer-events-none absolute -right-7 bottom-6 z-0 w-24 opacity-85 sm:-right-12 sm:bottom-14 sm:w-44 lg:w-56"
       >
         <div className="exp-vine" data-scene-side={stageEnabled ? "right" : undefined}>
           <ArtImage name="lotusVine" sizes="220px" className="w-full" />
@@ -73,6 +73,7 @@ export function Experience() {
       </ParallaxBackground>
 
       {/* Pinned desktop storytelling showcase for the Four Pillars */}
+      <div data-flow-track={stageEnabled ? "events" : undefined} className="w-full">
       <ScrollScene
         pinDesktop={!stageEnabled}
         pinDistance="+=80%"
@@ -104,6 +105,7 @@ export function Experience() {
         }}
       >
         <div className="relative">
+          <div className="relative">
           <div data-scene-side={stageEnabled ? "right" : undefined}>
             <AnimatedCharacter
               poses={["mascotPresenting", "mascotThumbsUp", "mascotBuilder"]}
@@ -113,7 +115,7 @@ export function Experience() {
               xTo={-18}
               yFrom={20}
               yTo={-16}
-              className="absolute right-0 top-2 z-20 hidden w-28 lg:block xl:right-2 xl:w-36"
+              className="absolute bottom-5 right-0 z-20 hidden xl:block xl:right-2 xl:w-[min(8.5rem,14svh)]"
             />
           </div>
           <SectionHeading
@@ -128,11 +130,12 @@ export function Experience() {
                 : undefined
             }
           />
+          </div>
           <div
             className={cn(
               "exp-grid relative z-10 grid",
               stageEnabled
-                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-5 max-md:mt-3.5 max-md:grid-cols-2 max-md:gap-2 [&_.exp-card>div]:max-md:px-2.5 [&_.exp-card>div]:max-md:pb-3.5 [&_.exp-card>div]:max-md:pt-4 [&_.exp-card_h3]:max-md:text-[0.95rem] [&_.exp-card_p]:max-md:mt-1 [&_.exp-card_p]:max-md:text-[10.5px] [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.rounded-full]:max-md:mb-2 [&_.exp-card_span.rounded-full]:max-md:h-10 [&_.exp-card_span.rounded-full]:max-md:w-10"
+                ? "mt-8 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-5 max-md:mt-3.5 max-md:grid-cols-2 max-md:gap-2 [&_.exp-card>div]:max-md:px-2.5 [&_.exp-card>div]:max-md:pb-3.5 [&_.exp-card>div]:max-md:pt-4 [&_.exp-card_h3]:max-md:text-[0.95rem] [&_.exp-card_p]:max-md:mt-1 [&_.exp-card_p]:max-md:text-[10.5px] [&_.exp-card_p]:max-md:leading-snug [&_.exp-card_span.grid]:max-md:mb-2 [&_.exp-card_span.grid]:max-md:h-10 [&_.exp-card_span.grid]:max-md:w-10"
                 : "mt-16 gap-7 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6",
             )}
           >
@@ -144,6 +147,7 @@ export function Experience() {
           </div>
         </div>
       </ScrollScene>
+      </div>
     </section>
   );
 }

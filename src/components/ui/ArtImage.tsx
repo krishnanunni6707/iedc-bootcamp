@@ -10,6 +10,7 @@ export function ArtImage({
   imgClassName,
   sizes = "50vw",
   priority = false,
+  fetchPriority,
   style,
 }: {
   name: ArtworkName;
@@ -17,6 +18,7 @@ export function ArtImage({
   imgClassName?: string;
   sizes?: string;
   priority?: boolean;
+  fetchPriority?: "high" | "low" | "auto";
   style?: CSSProperties;
 }) {
   const art = artwork[name];
@@ -30,6 +32,7 @@ export function ArtImage({
         fill
         sizes={sizes}
         priority={priority}
+        fetchPriority={fetchPriority}
         draggable={false}
         className={cn("select-none object-contain", imgClassName)}
       />

@@ -83,7 +83,7 @@ export function FAQ() {
         stageEnabled ? "h-full overflow-hidden pt-[calc(var(--nav-h)+12px)] pb-6" : "py-24 sm:py-32",
       )}
     >
-      <ParallaxBackground yFrom={24} yTo={-75} desktopOnly className="pointer-events-none absolute -bottom-10 -right-24 hidden w-44 rotate-6 opacity-75 lg:block xl:-right-16 xl:w-52">
+      <ParallaxBackground yFrom={24} yTo={-75} desktopOnly className="pointer-events-none absolute -bottom-10 -right-24 hidden w-44 rotate-6 opacity-75 2xl:-right-16 2xl:block 2xl:w-52">
         <div data-scene-side={stageEnabled ? "right" : undefined}>
           <ArtImage name="lotusSpray" sizes="220px" className="w-full" />
         </div>

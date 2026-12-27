@@ -47,18 +47,26 @@ export const TUNING = {
   mobilePerGroupLength: 45,
   holdShare: 0.2,
   stagger: 0.12,
-  /** Two viewport lengths of settled dwell after each completed section. */
-  sceneEndHold: 200,
-  mobileSceneEndHold: 200,
+  /** Margin after a completed section. Keep it short: it is scroll that shows nothing (one notch leaves it) */
+  sceneEndHold: 20,
+  mobileSceneEndHold: 20,
   exitLength: 45,
   mobileExitLength: 34,
   scheduleFlowVh: 240,
   mobileScheduleFlowVh: 260,
-  homeHoldVh: 65,
-  mobileHomeHoldVh: 50,
+  homeHoldVh: 20,
+  mobileHomeHoldVh: 20,
   softPauseMs: 250,
   softPauseLerp: 0.035,
   baseLerp: 0.11,
+  /** Scroll stopped mid-transition: wait this long, then finish it at this pace */
+  settleIdleMs: 160,
+  settleSecPerVh: 1.5,
+  settleMaxSec: 3.8,
+  /** Menu jump to a distant scene: one side of the cross-fade */
+  jumpFadeMs: 420,
+  /** How long after a finished move leftover trackpad momentum is ignored */
+  momentumMs: 1200,
 } as const;
 
 function makeTitleConfig(titleId: string): TitleRevealConfig {
@@ -125,6 +133,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "events",
     navHref: "#events",
+    autoFlow: true,
     title: makeTitleConfig("exp-title"),
     groups: [
       {
@@ -156,6 +165,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "schedule",
     navHref: "#schedule",
+    autoFlow: true,
     title: makeTitleConfig("schedule-title"),
     groups: [
       {
@@ -176,6 +186,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "speakers",
     navHref: "#speakers",
+    autoFlow: true,
     title: makeTitleConfig("speakers-title"),
     groups: [
       {
@@ -207,6 +218,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "sponsors",
     navHref: "#sponsors",
+    autoFlow: true,
     title: makeTitleConfig("sponsors-title"),
     groups: [
       {
@@ -303,6 +315,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "venue",
     navHref: "#venue",
+    autoFlow: true,
     title: makeTitleConfig("venue-title"),
     groups: [
       {
@@ -356,6 +369,7 @@ export const SCENES: SceneConfig[] = [
   {
     id: "contact",
     navHref: "#contact",
+    autoFlow: true,
     title: makeTitleConfig("contact-title"),
     groups: [
       {

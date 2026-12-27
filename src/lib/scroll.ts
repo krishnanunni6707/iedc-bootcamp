@@ -1,7 +1,9 @@
 "use client";
 
 import type Lenis from "lenis";
-import { getSceneScrollTarget } from "@/lib/sceneState";
+import { TUNING } from "@/data/scenes";
+import { ScrollTrigger } from "@/lib/gsap";
+import { getSceneDistance, getSceneScrollTarget } from "@/lib/sceneState";
 
 /** Shared Lenis instance (null when reduced motion is on or before mount). */
 let lenis: Lenis | null = null;
@@ -49,7 +51,7 @@ export function lockScroll(locked: boolean, key = "default") {
 let anchorScrolling = false;
 let anchorTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function setAnchorScrolling(active: boolean) {
+export function setAnchorScrolling(active: boolean, maxMs = 1500) {
   anchorScrolling = active;
   if (anchorTimer) {
     clearTimeout(anchorTimer);
@@ -59,8 +61,52 @@ export function setAnchorScrolling(active: boolean) {
     anchorTimer = setTimeout(() => {
       anchorScrolling = false;
       anchorTimer = null;
-    }, 1500);
+    }, maxMs);
   }
+}
+
+/** Pace of every automatic move between scenes, whether started by the wheel, a swipe or a link */
+export function glideOptions(target: number) {
+  const vh = Math.abs(target - (lenis?.scroll ?? window.scrollY)) / window.innerHeight;
+  return {
+    duration: Math.min(TUNING.settleMaxSec, Math.max(0.7, vh * TUNING.settleSecPerVh)),
+    easing: (t: number) => 1 - (1 - t) ** 1.3, // near-even pace with a soft landing
+  };
+}
+
+let jumpId = 0;
+let jumping = false;
+export function isSceneJumping() {
+  return jumping;
+}
+
+/** Cross-fades to a distant scene instead of racing through everything in between. */
+async function fadeToScene(top: number) {
+  const id = ++jumpId;
+  const stage = document.querySelector<HTMLElement>("[data-scene-stage]");
+  const fade = (opacity: number) => {
+    if (!stage) return Promise.resolve();
+    stage.style.transition = `opacity ${TUNING.jumpFadeMs}ms ease-in-out`;
+    stage.style.opacity = String(opacity);
+    return new Promise((r) => setTimeout(r, TUNING.jumpFadeMs));
+  };
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  setAnchorScrolling(true, TUNING.jumpFadeMs * 2 + 1000);
+  await fade(0);
+  if (id !== jumpId) return; // another link was clicked meanwhile
+  jumping = true;
+  lenis?.scrollTo(top, { immediate: true, force: true });
+  await frame();
+  await frame();
+  // Skip the scrub's catch-up, which would replay every scene in between
+  ScrollTrigger.getAll().forEach((t) => t.getTween?.()?.progress(1));
+  jumping = false;
+  if (id !== jumpId) return;
+  await fade(1);
+  if (id !== jumpId) return;
+  stage?.style.removeProperty("transition");
+  stage?.style.removeProperty("opacity");
+  setAnchorScrolling(false);
 }
 
 export function isAnchorScrolling() {
@@ -88,10 +134,14 @@ export function scrollToHash(hash: string, attempt = 0) {
   }
   const sceneTop = getSceneScrollTarget(hash);
   if (sceneTop !== null) {
-    setAnchorScrolling(true);
-    if (lenis) {
-      lenis.scrollTo(sceneTop, { duration: 1.2, onComplete: () => setAnchorScrolling(false) });
+    if (lenis && getSceneDistance(hash) > 1) {
+      void fadeToScene(sceneTop);
+    } else if (lenis) {
+      const glide = glideOptions(sceneTop);
+      setAnchorScrolling(true, glide.duration * 1000 + 500);
+      lenis.scrollTo(sceneTop, { ...glide, onComplete: () => setAnchorScrolling(false) });
     } else {
+      setAnchorScrolling(true);
       window.scrollTo({ top: sceneTop, behavior: "smooth" });
       setTimeout(() => setAnchorScrolling(false), 900);
     }

@@ -38,7 +38,7 @@ export function Team() {
       )}
     >
       {/* lamps hung from brass rails at the top corners */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden sm:block">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden lg:block">
         {(["left", "right"] as const).map((side, i) => (
           <div key={side} data-scene-side={stageEnabled ? side : undefined}>
             <LampRail side={side} reach="calc(6% + 72px)" />

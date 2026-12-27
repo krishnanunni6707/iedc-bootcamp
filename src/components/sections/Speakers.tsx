@@ -103,31 +103,32 @@ export function Speakers() {
       aria-labelledby="speakers-title"
       className={cn(
         "bg-cream-paper relative isolate overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-6 pt-[var(--nav-h)]" : "pb-28 pt-4 sm:pb-36",
+        stageEnabled ? "flex h-full flex-col justify-center-safe pb-6 pt-[var(--nav-h)]" : "pb-28 pt-4 sm:pb-36",
       )}
     >
       <RosePetals active={petalsActive} />
 
       {/* clouds: the mascot leaning on a crescent cloud moon (left) and a plain crescent (right) up top, smaller drifting clouds below them */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className={cn("speakers-moons absolute inset-x-0 max-md:opacity-75", stageEnabled ? "top-6 md:top-14" : "top-0 lg:sticky lg:top-4")}>
-          <div data-scene-side={stageEnabled ? "left" : undefined} className="speakers-moon-l absolute max-md:!left-2 max-md:!top-2 max-md:!w-[84px]" style={{ left: "max(2%, calc(8vw + 0.5rem))", top: "1.5rem", width: "min(15vw, 240px)", minWidth: 84 }}>
+        {/* moons start where the lamp rails end (8.5% + 70px); below xl there is no room for both */}
+        <div className={cn("speakers-moons absolute inset-x-0 hidden xl:block", stageEnabled ? "top-14" : "top-0 lg:sticky lg:top-4")}>
+          <div data-scene-side={stageEnabled ? "left" : undefined} className="speakers-moon-l absolute" style={{ left: "calc(8.5% + 84px)", top: "1.5rem", width: "min(11vw, 240px)" }}>
             <ArtImage name="moonMascot" sizes="240px" className="w-full" imgClassName="drop-shadow-[0_12px_16px_rgba(87,5,11,0.18)]" />
           </div>
-          <div data-scene-side={stageEnabled ? "right" : undefined} className="speakers-moon-r absolute max-md:!right-2 max-md:!top-2 max-md:!w-[84px]" style={{ right: "max(2%, calc(10vw + 1rem))", top: "2rem", width: "min(16vw, 260px)", minWidth: 84 }}>
+          <div data-scene-side={stageEnabled ? "right" : undefined} className="speakers-moon-r absolute" style={{ right: "calc(8.5% + 84px)", top: "2rem", width: "min(11vw, 260px)" }}>
             <ArtImage name="cloud2" sizes="260px" className="w-full -scale-x-100" />
           </div>
         </div>
-        <div className="speakers-cloud absolute hidden md:block" style={{ left: "calc(5vw + 1rem)", top: "min(24vw, 360px)", width: "min(15vw, 230px)" }}>
+        <div className="speakers-cloud absolute hidden xl:block" style={{ left: "calc(5vw + 1rem)", top: "min(24vw, 360px)", width: "min(15vw, 230px)" }}>
           <ArtImage name="cloud1" sizes="230px" className="cloud-drift w-full opacity-90" />
         </div>
-        <div className="speakers-cloud absolute hidden md:block" style={{ right: "calc(4vw + 1rem)", top: "min(27vw, 400px)", width: "min(16vw, 250px)" }}>
+        <div className="speakers-cloud absolute hidden xl:block" style={{ right: "calc(4vw + 1rem)", top: "min(27vw, 400px)", width: "min(16vw, 250px)" }}>
           <ArtImage name="cloud1" sizes="250px" className="cloud-drift cloud-drift-alt w-full -scale-x-100 opacity-90" />
         </div>
       </div>
 
       {/* hanging lamps at the edges, each chain hooked to a ring on a brass rail */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10">
+      <div aria-hidden="true" className="speakers-lamps pointer-events-none absolute inset-x-0 top-0 z-10">
         {(["left", "right"] as const).map((side) => (
           <div key={side} data-scene-side={stageEnabled ? side : undefined}>
             <LampRail side={side} reach="calc(8.5% + 70px)" className="hidden lg:block" />
@@ -144,7 +145,7 @@ export function Speakers() {
         ))}
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+      <div data-flow-track={stageEnabled ? "speakers" : undefined} className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <ArtImage name="lotusBloom" sizes="140px" className={cn("speakers-lotus mx-auto", stageEnabled ? "mb-2 w-20 sm:w-24 max-md:mb-1 max-md:w-14" : "-mt-2 mb-6 w-28 sm:w-32")} />
         <div className={cn("relative", !stageEnabled && "isolate z-30 pb-10 pt-3 lg:sticky lg:top-0")}>
           {!stageEnabled && (

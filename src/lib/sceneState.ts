@@ -72,6 +72,12 @@ export function getSceneScrollTarget(hashOrId: string): number | null {
   return exact ? exact.holdScrollPx : null;
 }
 
+/** How many scenes away a link target is; 0 or 1 can be reached by simply scrolling there */
+export function getSceneDistance(hashOrId: string): number {
+  const clean = hashOrId.replace(/^#/, "");
+  return Math.abs(targets.findIndex((t) => t.id === clean || t.navHref === `#${clean}`) - activeIndex);
+}
+
 export function emitSceneFrame(next: SceneFrame) {
   frame = next;
   frameListeners.forEach((l) => l(next));

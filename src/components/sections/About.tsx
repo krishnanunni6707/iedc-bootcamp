@@ -154,11 +154,11 @@ export function About() {
         />
       </div>
 
-      <div className={cn("about-panel bg-parchment relative", stageEnabled && "flex min-h-0 flex-1 items-start overflow-hidden md:items-center")}>
+      <div className={cn("about-panel bg-parchment relative", stageEnabled && "flex min-h-0 flex-1 items-start overflow-hidden md:items-center-safe")}>
         <div className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40 [mask-image:linear-gradient(#000,transparent)]" />
         {/* Royal camel companion on the desert dune floor */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[2%] hidden w-[min(16vw,230px)] opacity-90 xl:block">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[max(4.5rem,calc((100vw-80rem)/2-3rem))] hidden w-[min(16vw,230px)] opacity-90 xl:block">
             <ArtImage name="royalCamel" sizes="230px" className="w-full drop-shadow-[0_16px_22px_rgba(87,5,11,0.24)]" />
           </div>
         </div>
@@ -167,7 +167,7 @@ export function About() {
             <ArtImage name="lotusSpray" sizes="200px" className="w-full" />
           </div>
         </ParallaxBackground>
-        <ParallaxBackground yFrom={30} yTo={-65} desktopOnly className="pointer-events-none absolute -right-12 bottom-[8%] hidden w-40 opacity-90 lg:block xl:w-48">
+        <ParallaxBackground yFrom={30} yTo={-65} desktopOnly className="pointer-events-none absolute -right-12 bottom-[8%] hidden w-40 opacity-90 lg:block xl:hidden">
           <div data-scene-side={stageEnabled ? "right" : undefined}>
             <ArtImage name="lotusVine" sizes="200px" className="w-full" />
           </div>

@@ -124,26 +124,22 @@ export function Sponsors() {
       aria-labelledby="sponsors-title"
       className={cn(
         "bg-cream-paper relative isolate overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-6 pt-[var(--nav-h)]" : "py-24 sm:py-32",
+        stageEnabled ? "flex h-full flex-col justify-center-safe pb-6 pt-[var(--nav-h)]" : "py-24 sm:py-32",
       )}
     >
-      <div data-scene-side={stageEnabled ? "left" : undefined} aria-hidden="true" className="sponsors-jharokha-l pointer-events-none absolute left-[2%] top-[22%] hidden w-[min(15vw,210px)] opacity-85 lg:block">
+      <div data-scene-side={stageEnabled ? "left" : undefined} aria-hidden="true" className="sponsors-jharokha-l pointer-events-none absolute left-[2%] top-[22%] hidden w-[min(15vw,210px)] opacity-85 2xl:block">
         <ArtImage name="jharokhaBalcony" sizes="210px" className="w-full drop-shadow-[0_18px_24px_rgba(87,5,11,0.22)]" />
       </div>
-      <div data-scene-side={stageEnabled ? "right" : undefined} aria-hidden="true" className="sponsors-jharokha-r pointer-events-none absolute right-[2%] top-[22%] hidden w-[min(15vw,210px)] opacity-85 lg:block">
+      <div data-scene-side={stageEnabled ? "right" : undefined} aria-hidden="true" className="sponsors-jharokha-r pointer-events-none absolute right-[2%] top-[22%] hidden w-[min(15vw,210px)] opacity-85 2xl:block">
         <ArtImage name="jharokhaBalcony" sizes="210px" className="w-full -scale-x-100 drop-shadow-[0_18px_24px_rgba(87,5,11,0.22)]" />
       </div>
-      <ParallaxBackground yFrom={20} yTo={-75} desktopOnly className="pointer-events-none absolute -left-16 top-20 hidden w-40 -rotate-6 opacity-80 lg:block xl:w-48">
+      <ParallaxBackground yFrom={20} yTo={-75} desktopOnly className="pointer-events-none absolute -left-16 top-20 hidden w-40 -rotate-6 opacity-80 lg:block xl:w-48 2xl:hidden">
         <div data-scene-side={stageEnabled ? "left" : undefined}>
           <ArtImage name="lotusSpray" sizes="200px" className="w-full" />
         </div>
       </ParallaxBackground>
-      <ParallaxBackground yFrom={30} yTo={-70} desktopOnly className="pointer-events-none absolute -right-14 bottom-16 hidden w-40 opacity-80 lg:block xl:w-48">
-        <div data-scene-side={stageEnabled ? "right" : undefined}>
-          <ArtImage name="lotusVine" sizes="200px" className="w-full" />
-        </div>
-      </ParallaxBackground>
 
+      <div data-flow-track={stageEnabled ? "sponsors" : undefined} className="relative z-10 w-full">
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div className={cn("relative", !stageEnabled && "isolate z-30 pb-10 pt-3 lg:sticky lg:top-0")}>
           {!stageEnabled && (
@@ -166,7 +162,7 @@ export function Sponsors() {
               xTo={-10}
               yFrom={10}
               yTo={-10}
-              className="absolute right-0 top-10 z-10 hidden w-24 lg:block xl:w-28"
+              className="absolute right-0 top-10 z-10 hidden xl:block xl:w-28"
             />
           </div>
           <SectionHeading
@@ -255,6 +251,7 @@ export function Sponsors() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

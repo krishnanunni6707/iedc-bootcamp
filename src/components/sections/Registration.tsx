@@ -47,7 +47,7 @@ export function Registration() {
       aria-labelledby="register-title"
       className={cn(
         "bg-maroon-silk relative isolate overflow-x-clip text-cream",
-        stageEnabled ? "flex h-full flex-col justify-start overflow-hidden pb-6 pt-[calc(var(--nav-h)+8px)] md:justify-center" : "py-28 sm:py-36",
+        stageEnabled ? "flex h-full flex-col justify-center-safe overflow-hidden pb-6 pt-12 sm:pt-16" : "py-28 sm:py-36",
       )}
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-10 -scale-y-100 sm:h-14">
@@ -57,7 +57,7 @@ export function Registration() {
       <Mandala className="reg-mandala pointer-events-none absolute -right-48 -top-20 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
 
       <div data-flow-track={stageEnabled ? "register" : undefined} className="relative mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <div className={cn("relative", stageEnabled ? "px-4 py-4 sm:px-10 sm:py-8" : "px-5 py-14 sm:px-14 sm:py-16")}>
+        <div className={cn("relative", stageEnabled ? "px-4 py-4 sm:px-10 sm:py-8 lg:px-16" : "px-5 py-14 sm:px-14 sm:py-16")}>
           {/* ornamental gold frame */}
           <svg className="reg-frame pointer-events-none absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
             <rect data-frame x="0.5" y="0.5" width="99" height="99" rx="3" fill="none" stroke="#F9B900" strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -76,8 +76,8 @@ export function Registration() {
             </span>
           ))}
 
-          <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[auto_1fr] lg:gap-12">
-            <div data-scene-side={stageEnabled ? "left" : undefined} className={cn("relative mx-auto", !stageEnabled && "lg:sticky lg:top-16 lg:self-start")}>
+          <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[auto_1fr] lg:gap-16">
+            <div data-scene-side={stageEnabled ? "left" : undefined} className={cn("relative mx-auto", stageEnabled && "mb-6 sm:mb-10 lg:mb-0", !stageEnabled && "lg:sticky lg:top-16 lg:self-start")}>
               <LottieAccent className="pointer-events-none absolute -inset-6 -z-10 opacity-45" />
               <AnimatedCharacter
                 poses={["mascotQuill", "mascotThumbsUp"]}
@@ -85,7 +85,7 @@ export function Registration() {
                 sizes="(min-width: 1024px) 260px, 160px"
                 yFrom={26}
                 yTo={-20}
-                className={cn("mx-auto", stageEnabled ? "w-20 sm:w-32 lg:w-52" : "w-44 sm:w-52 lg:w-64 xl:w-72")}
+                className={cn("mx-auto", stageEnabled ? "w-20 sm:w-32 lg:w-44" : "w-44 sm:w-52 lg:w-64 xl:w-72")}
               />
             </div>
 

@@ -58,8 +58,8 @@ public/assets/*
 !public/assets/title/
 
 public/assets/audio/*
-!public/assets/audio/ambient-bg.mp3
-!public/assets/audio/tunnel-whoosh.wav
+!public/assets/audio/ambient-bg-96k.mp3
+!public/assets/audio/tunnel-whoosh.mp3
 
 public/assets/character/*
 !public/assets/character/rig/
@@ -107,8 +107,8 @@ public/assets/illustrations/*
 !public/assets/illustrations/thar-dunes-panoramic.webp
 
 public/assets/logos/*
-!public/assets/logos/IEDC BLACK@3x.png
-!public/assets/logos/IEDC white.png
+!public/assets/logos/iedc-black-256.webp
+!public/assets/logos/iedc-white-256.webp
 
 public/assets/palace/*
 !public/assets/palace/chhatri-pavilion.webp
@@ -126,5 +126,4 @@ public/assets/textures/*
 !public/assets/textures/parchment-damask.webp
 
 public/assets/title/*
-!public/assets/title/iedc-bootcamp-title-portal.webp
-!public/assets/title/iedc-bootcamp-title.webp
+!public/assets/title/iedc-bootcamp-title-v2.webp

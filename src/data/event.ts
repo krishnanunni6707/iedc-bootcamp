@@ -13,8 +13,8 @@ export const eventInfo = {
   dateShort: "TBA · 2027",
   venueLabel: "ASIET Campus, Kalady",
   logo: {
-    src: "/assets/logos/IEDC BLACK@3x.png",
-    lightSrc: "/assets/logos/IEDC white.png",
+    src: "/assets/logos/iedc-black-256.webp",
+    lightSrc: "/assets/logos/iedc-white-256.webp",
     alt: "IEDC ASIET logo",
   },
 } as const;
@@ -39,7 +39,7 @@ export const registration = {
 
 export const venue = {
   name: "ASIET Campus",
-  address: "Address placeholder — ASIET Campus, Kalady, Kerala",
+  address: "Address  — ASIET Campus, Kalady, Kerala",
   description:
     "Campus description placeholder — modern labs, open courtyards and collaborative spaces that make the perfect court for a bootcamp. Replace this text with the final venue description.",
   /** Google Maps embed URL (Share → Embed a map → copy the src). Empty shows an illustrated placeholder. */
@@ -49,8 +49,7 @@ export const venue = {
 };
 
 export const contact = {
-  email: "iedc@example.com",
-  phone: "+91 00000 00000",
+  email: "iedc@adishankara.ac.in",
   socials: [
     { label: "Instagram", href: "https://instagram.com/", handle: "@iedc_asiet" },
     { label: "LinkedIn", href: "https://linkedin.com/", handle: "IEDC ASIET" },

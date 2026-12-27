@@ -66,7 +66,8 @@ export function IntroExperience() {
       setIntroPhase("done");
       lockScroll(false, "intro");
       setMounted(false);
-      requestAnimationFrame(() => ScrollTrigger.refresh());
+      // SceneStage measures itself when it is built; a refresh here only repeats the layout work
+      if (prefersReducedMotion()) requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
     // Already seen this session (or finished by a previous effect run in Strict Mode)
@@ -108,7 +109,7 @@ export function IntroExperience() {
         const vp = viewport();
         const geo = measure();
         if (!geo) return;
-        renderPortal(els, geo, vp, { cam: { x: vp.cx, y: vp.cy, z: 0 }, oIn: 1, glow: 1, extrude: 1, streak: 0, landingZ: 2 * P, face: false });
+        renderPortal(els, geo, vp, { cam: { x: vp.cx, y: vp.cy, z: 0 }, oIn: 1, glow: 1, extrude: 1, streak: 0, landingZ: 2 * P, visible: true, face: false });
         applyWallHole(vp, geo.ox, geo.oy, geo.ix * 1.03, geo.iy * 1.03);
       });
       const triggerReducedEnter = () => {
@@ -203,6 +204,7 @@ export function IntroExperience() {
           z: state.z,
         };
         const c = state.z;
+        const open = c > 0.09 * P;
         const res = renderPortal(els, geo, vp, {
           cam,
           oIn: state.oIn,
@@ -210,6 +212,7 @@ export function IntroExperience() {
           extrude: 1 - smoothstep(0.3 * P, 0.78 * P, c),
           streak: smoothstep(0.62 * P, 0.95 * P, c) * (1 - smoothstep(camEnd - 120, camEnd, c)),
           landingZ,
+          visible: open,
           face: false,
         });
 
@@ -217,9 +220,9 @@ export function IntroExperience() {
         if (plug) plug.style.opacity = (1 - smoothstep(0.1 * P, 0.38 * P, c)).toFixed(3);
         // The tunnel stays hidden until the O actually starts opening, so it never shows
         // through the hollow while the lettering is still animating in.
-        if (portalRef.current) portalRef.current.style.opacity = c > 0.09 * P ? "1" : "0";
+        if (portalRef.current) portalRef.current.style.opacity = open ? "1" : "0";
 
-        if (c > 0.09 * P) applyWallHole(vp, res.holeX, res.holeY, res.holeRx, res.holeRy);
+        if (open) applyWallHole(vp, res.holeX, res.holeY, res.holeRx, res.holeRy);
         else applyWallHole(vp, 0, 0, 0, 0);
 
         // Wall artwork + lettering live on the z = 0 plane

@@ -99,7 +99,7 @@ export function Hero() {
       id="home"
       ref={root}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-dvh flex-col overflow-hidden md:min-h-[max(100svh,720px)]"
+      className="relative isolate flex min-h-dvh flex-col overflow-hidden"
     >
       {/* Sky */}
       <div className="hero-sky bg-parchment absolute inset-0 -z-30 h-[120%] -translate-y-[10%]" aria-hidden="true">
@@ -128,11 +128,12 @@ export function Hero() {
       </div>
 
       {/* Palace (right) */}
-      <div aria-hidden="true" className="hero-palace-wrap pointer-events-none absolute -right-[40%] bottom-[9%] -z-10 w-[125vw] sm:-right-[16%] sm:w-[88vw] md:-right-[7%] md:bottom-[11%] md:w-[min(66vw,1080px)]">
+      <div aria-hidden="true" className="hero-palace-wrap pointer-events-none absolute -right-[40%] bottom-[9%] -z-10 w-[125vw] sm:-right-[14%] sm:w-[min(88vw,115svh)] lg:-right-[7%] lg:bottom-[11%] lg:w-[min(66vw,1080px)]">
         <ArtImage
           name="palace"
           priority
-          sizes="(min-width: 768px) 66vw, 125vw"
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 66vw, (min-width: 640px) 88vw, 125vw"
           className="hero-palace w-full"
           imgClassName="drop-shadow-[0_20px_30px_rgba(87,5,11,0.3)]"
         />
@@ -147,7 +148,7 @@ export function Hero() {
           imgClassName="drop-shadow-[0_16px_20px_rgba(87,5,11,0.25)]"
         />
       </div>
-      <div aria-hidden="true" className="hero-elephant-wrap pointer-events-none absolute -left-[3%] bottom-[6%] z-0 w-[56vw] sm:w-[44vw] md:left-[4%] md:bottom-[6%] md:w-[25vw] xl:left-[7%] xl:w-[min(30vw,500px)]">
+      <div aria-hidden="true" className="hero-elephant-wrap pointer-events-none absolute -left-[3%] bottom-[6%] z-0 w-[56vw] sm:left-[3%] sm:w-[min(42vw,46svh)] lg:left-[4%] lg:w-[25vw] xl:left-[7%] xl:w-[min(30vw,500px)]">
         <div className="hero-elephant hero-anim">
           <RoyalElephant
             pose="walking"
@@ -161,21 +162,21 @@ export function Hero() {
       {/* Lanterns */}
       <div aria-hidden="true" className="hero-lantern-wrap pointer-events-none absolute inset-x-0 top-0 z-30 md:z-10">
         {[
-          { l: "2%", w: 66, c: 70, d: "0s", cls: "" },
-          { l: "10.5%", w: 52, c: 120, d: "1.2s", cls: "hidden sm:block" },
-          { l: "85%", w: 52, c: 110, d: "0.6s", cls: "hidden sm:block" },
-          { l: "92%", w: 66, c: 60, d: "1.8s", cls: "" },
-        ].map((p) => (
-          <div key={p.l} className={`hero-lantern hero-anim absolute top-0 max-sm:!w-10 max-sm:-translate-y-6 ${p.cls}`} style={{ left: p.l, width: p.w }}>
+          { pos: { left: "2%" }, w: 66, c: 70, d: "0s", cls: "" },
+          { pos: { left: "10.5%" }, w: 52, c: 120, d: "1.2s", cls: "hidden sm:block" },
+          { pos: { right: "10.5%" }, w: 52, c: 110, d: "0.6s", cls: "hidden sm:block" },
+          { pos: { right: "2%" }, w: 66, c: 60, d: "1.8s", cls: "" },
+        ].map((p, i) => (
+          <div key={i} className={`hero-lantern hero-anim absolute top-0 max-sm:!w-10 max-sm:-translate-y-6 ${p.cls}`} style={{ ...p.pos, width: p.w }}>
             <HangingLamp chain={p.c} delay={p.d} className="w-full" />
           </div>
         ))}
       </div>
 
       {/* Title centerpiece (lowered to balance the open space, with larger peeking mascot) */}
-      <div className="hero-copy-wrap relative z-20 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pb-[10vh] pt-[calc(var(--nav-h)+14vh)] text-center md:pb-[12vh] md:pt-[calc(var(--nav-h)+16vh)]">
+      <div className="hero-copy-wrap relative z-20 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pb-[10vh] pt-[calc(var(--nav-h)+14vh)] text-center sm:pb-[16vh] sm:pt-[calc(var(--nav-h)+8vh)] lg:pb-[12vh] lg:pt-[calc(var(--nav-h)+16vh)]">
         <div className="pointer-events-none absolute left-1/2 top-[52%] -z-10 h-[120%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(251,235,208,.92)_0%,rgba(251,235,208,.65)_40%,transparent_70%)]" />
-        <h1 id="hero-title" className="relative w-[min(84vw,430px)] md:w-[min(42vw,540px)]">
+        <h1 id="hero-title" className="relative w-[min(84vw,430px)] sm:w-[min(66vw,540px,62svh)] lg:w-[min(42vw,540px,72svh)]">
           <TitleLogo priority partClassName="hero-anim" className="w-full drop-shadow-[0_18px_24px_rgba(87,5,11,0.28)]" />
           {/* mascot peeking over the title: positioned so his fingers grip directly onto the top edge of E & D */}
           <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-[31.5%] block w-[35%] translate-y-[37%] [clip-path:inset(-60%_-40%_0_-40%)]">
@@ -212,11 +213,11 @@ export function Hero() {
       </div>
 
       {/* spacer keeps illustrations clear on small screens */}
-      <div className="min-h-[120px] shrink-0 sm:min-h-[160px] md:min-h-[40px]" aria-hidden="true" />
+      <div className="min-h-[120px] shrink-0 sm:min-h-[16svh] lg:min-h-[40px]" aria-hidden="true" />
 
       {/* the court instruments resting on the sand: bottom centre on phones, in front of the palace on larger screens */}
-      <div aria-hidden="true" className="hero-ensemble-wrap pointer-events-none absolute bottom-[3%] left-1/2 z-10 w-[min(46vw,200px)] -translate-x-1/2 md:left-[70%] md:w-[min(16vw,240px)] md:translate-x-0">
-        <ArtImage name="ensemble" sizes="(min-width: 768px) 240px, 46vw" className="hero-ensemble hero-anim w-full" imgClassName="drop-shadow-[0_16px_18px_rgba(87,5,11,0.3)]" />
+      <div aria-hidden="true" className="hero-ensemble-wrap pointer-events-none absolute bottom-[3%] left-[54%] z-10 w-[32vw] sm:left-[58%] sm:w-[min(24vw,26svh)] lg:left-[70%] lg:w-[min(16vw,240px)]">
+        <ArtImage name="ensemble" sizes="(min-width: 768px) 240px, 32vw" className="hero-ensemble hero-anim w-full" imgClassName="drop-shadow-[0_16px_18px_rgba(87,5,11,0.3)]" />
       </div>
 
       {/* flower bed along the bottom edge, sunk into the wave so it reads as one continuous border */}

@@ -189,6 +189,8 @@ export type PortalFrame = {
   streak: number;
   /** z of the landing page plane */
   landingZ: number;
+  /** false while the portal is transparent: only the geometry is returned, nothing is drawn */
+  visible: boolean;
   /** draw the vector O face (false when the title artwork provides the ring) */
   face?: boolean;
 };
@@ -224,7 +226,7 @@ export function renderPortal(els: PortalEls, geo: OGeometry, vp: Viewport, fr: P
   }
 
   /* ---- golden tunnel: annuli between successive cross-sections of the hollow ---- */
-  for (let i = 0; i < SLICES; i++) {
+  for (let i = 0; fr.visible && i < SLICES; i++) {
     const el = els.tunnel[i];
     if (!el) continue;
     const za = (DEPTH * i) / SLICES;
@@ -265,7 +267,7 @@ export function renderPortal(els: PortalEls, geo: OGeometry, vp: Viewport, fr: P
 
   /* ---- light at the end of the tunnel ---- */
   const exit = project(DEPTH, geo.ox, geo.oy, cam, vp);
-  if (els.glow) {
+  if (fr.visible && els.glow) {
     if (exit && fr.glow > 0.001) {
       els.glow.setAttribute("cx", String(exit.x));
       els.glow.setAttribute("cy", String(exit.y));
@@ -278,7 +280,7 @@ export function renderPortal(els: PortalEls, geo: OGeometry, vp: Viewport, fr: P
 
   /* ---- golden motes streaking past the camera ---- */
   const span = fr.landingZ - 40;
-  particleField.forEach((p, i) => {
+  if (fr.visible) particleField.forEach((p, i) => {
     const el = els.particles[i];
     if (!el) return;
     if (fr.streak < 0.01) return hide(el);
