@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Mail, MapPin } from "lucide-react";
+import { Globe, Mail, MapPin } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { useSectionScroll } from "@/components/animation/ScrollController";
 import { useSceneState } from "@/hooks/useSceneState";
@@ -59,23 +59,23 @@ export function Footer() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="footer-title text-center">
             <TitleLogo className={cn("footer-logo mx-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.35)]", stageEnabled ? "w-[min(44vw,175px)] sm:w-[min(48vw,230px)]" : "w-[min(72vw,340px)]")} />
-            <p className="mt-1.5 font-accent text-[0.62rem] font-bold tracking-[0.35em] text-gold/90 sm:mt-2 sm:text-xs sm:tracking-[0.45em]">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
+            <p className="mt-1.5 font-accent text-xs font-bold tracking-[0.35em] text-gold/90 sm:mt-2 sm:text-xs sm:tracking-[0.45em]">{eventInfo.tagline.join(" • ").toUpperCase()}</p>
             <OrnamentalDivider className="mx-auto mt-1.5 h-6 sm:mt-3 sm:h-9" light />
           </div>
 
           <div className={cn("grid lg:grid-cols-4", stageEnabled ? "mt-4 grid-cols-2 gap-4 sm:mt-5 sm:gap-6" : "mt-14 gap-10 sm:grid-cols-2")}>
-            <div className="footer-col">
+            <div className="footer-col max-sm:col-span-2">
               <Logo light className="h-11 sm:h-14" />
-              <p className="mt-2.5 text-xs leading-relaxed text-cream/75 sm:mt-4 sm:text-sm">
+              <p className="mt-2.5 text-sm leading-relaxed text-cream/75 sm:mt-4 sm:text-sm">
                 Innovation and Entrepreneurship Development Centre, {eventInfo.institution}.
               </p>
             </div>
-            <nav className="footer-col" aria-label="Footer">
-              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Quick Links</h2>
-              <ul className="mt-2.5 space-y-1.5 text-xs sm:mt-4 sm:space-y-2.5 sm:text-base lg:columns-2">
-                {[...navLinks, { label: "Register", href: "#register" }, { label: "Venue", href: "#venue" }].map((l) => (
+            <nav className="footer-col max-sm:col-span-2" aria-label="Footer">
+              <h2 className="font-accent text-xs font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Quick Links</h2>
+              <ul className="mt-1 text-sm sm:mt-4 sm:space-y-2.5 sm:text-base max-sm:columns-2 lg:columns-2">
+                {[...navLinks, { label: "Register", href: "#register" }, { label: "Gallery", href: "#gallery" }, { label: "Venue", href: "#venue" }].map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} className="text-cream/80 transition hover:text-gold">
+                    <a href={l.href} className="text-cream/80 transition hover:text-gold max-sm:flex max-sm:min-h-11 max-sm:items-center">
                       {l.label}
                     </a>
                   </li>
@@ -83,11 +83,15 @@ export function Footer() {
               </ul>
             </nav>
             <div className="footer-col">
-              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Contact</h2>
-              <ul className="mt-2.5 space-y-2 text-xs text-cream/80 sm:mt-4 sm:space-y-3 sm:text-sm">
+              <h2 className="font-accent text-xs font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Contact</h2>
+              <ul className="mt-2.5 space-y-2 text-sm text-cream/80 sm:mt-4 sm:space-y-3 sm:text-sm">
                 <li className="flex min-w-0 gap-2 sm:gap-2.5">
                   <Mail size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
                   <a href={`mailto:${contact.email}`} className="break-all hover:text-gold sm:break-normal">{contact.email}</a>
+                </li>
+                <li className="flex min-w-0 gap-2 sm:gap-2.5">
+                  <Globe size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                  <a href={contact.website} target="_blank" rel="noopener noreferrer" className="break-all hover:text-gold sm:break-normal">{contact.website.replace("https://", "")}</a>
                 </li>
                 <li className="flex gap-2 sm:gap-2.5">
                   <MapPin size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
@@ -96,7 +100,7 @@ export function Footer() {
               </ul>
             </div>
             <div className="footer-col">
-              <h2 className="font-accent text-[0.65rem] font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Follow</h2>
+              <h2 className="font-accent text-xs font-bold tracking-[0.26em] text-gold uppercase sm:text-xs sm:tracking-[0.3em]">Follow</h2>
               <ul className="mt-2.5 flex flex-wrap gap-2 sm:mt-4 sm:gap-3">
                 {contact.socials.map((s) => {
                   const Icon = socialIcon[s.label];
@@ -107,7 +111,7 @@ export function Footer() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={s.label}
-                        className="grid h-9 w-9 place-items-center rounded-full border-2 border-gold/50 text-gold transition hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-maroon sm:h-11 sm:w-11"
+                        className="grid h-11 w-11 place-items-center rounded-full border-2 border-gold/50 text-gold transition hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-maroon"
                       >
                         {Icon && <Icon width={16} height={16} />}
                       </a>
@@ -118,7 +122,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer-bottom mt-6 flex sm:pr-14 flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/80 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
+          <div className="footer-bottom mt-6 flex sm:pr-14 flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-xs text-cream/80 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
             <p>© {eventInfo.organiser}. All rights reserved.</p>
             <p className="font-accent tracking-[0.2em]">CRAFTED WITH ROYAL CARE</p>
           </div>

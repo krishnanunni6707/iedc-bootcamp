@@ -18,21 +18,8 @@ export const LinkedinIcon = (p: P) => (
     <circle cx="4" cy="4" r="2" />
   </svg>
 );
-export const YoutubeIcon = (p: P) => (
-  <svg {...base} {...p} aria-hidden="true">
-    <path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49 49 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49 49 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-    <path d="m10 15 5-3-5-3z" />
-  </svg>
-);
-export const XIcon = (p: P) => (
-  <svg {...base} {...p} aria-hidden="true">
-    <path d="M4 4l16 16M20 4 4 20" />
-  </svg>
-);
 
 export const socialIcon: Record<string, (p: P) => React.ReactElement> = {
   Instagram: InstagramIcon,
   LinkedIn: LinkedinIcon,
-  YouTube: YoutubeIcon,
-  X: XIcon,
 };

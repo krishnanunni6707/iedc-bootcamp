@@ -135,7 +135,7 @@ export function About() {
           aria-hidden="true"
           className="bg-maroon-silk pointer-events-none absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,#000_68%,transparent)]"
         />
-        <p className="about-banner mx-auto max-w-2xl px-4 text-center font-accent text-xs font-bold tracking-[0.5em] text-gold/90 max-md:text-[0.62rem] max-md:tracking-[0.28em]">
+        <p className="about-banner mx-auto max-w-2xl px-4 text-center font-accent text-xs font-bold tracking-[0.5em] text-gold/90 max-md:tracking-[0.16em]">
           ✦ ENTER THE COURT OF INNOVATION ✦
         </p>
       </div>
@@ -156,9 +156,9 @@ export function About() {
 
       <div className={cn("about-panel bg-parchment relative", stageEnabled && "flex min-h-0 flex-1 items-start overflow-hidden md:items-center-safe")}>
         <div className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40 [mask-image:linear-gradient(#000,transparent)]" />
-        {/* Royal camel companion on the desert dune floor */}
+        {/* Royal camel on the dune floor; sized to stay below the story text, and left out on short screens */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[max(4.5rem,calc((100vw-80rem)/2-3rem))] hidden w-[min(16vw,230px)] opacity-90 xl:block">
+          <div data-scene-side={stageEnabled ? "right" : undefined} className="about-camel absolute bottom-[3%] right-[max(4.5rem,calc((100vw-80rem)/2-3rem))] hidden w-[min(10vw,16svh)] opacity-90 xl:[@media(min-height:801px)]:block">
             <ArtImage name="royalCamel" sizes="230px" className="w-full drop-shadow-[0_16px_22px_rgba(87,5,11,0.24)]" />
           </div>
         </div>
@@ -264,10 +264,10 @@ export function About() {
               />
             </div>
 
-            <dl className={cn("about-stats grid w-full grid-cols-3 gap-2", stageEnabled ? "mt-3 max-w-[300px]" : "mt-14 max-w-[440px] gap-3")}>
+            <dl className={cn("about-stats grid w-full grid-cols-2 gap-2", stageEnabled ? "mt-3 max-w-[220px]" : "mt-14 max-w-[440px] gap-3")}>
               {about.stats.map((s) => (
                 <div key={s.label} className={cn("about-stat flex flex-col items-center rounded-2xl border border-gold-deep/50 bg-cream/70", stageEnabled ? "py-2" : "py-4")}>
-                  <dt className="order-2 font-accent text-[0.65rem] font-bold tracking-[0.18em] text-ink-soft uppercase">{s.label}</dt>
+                  <dt className="order-2 font-accent text-xs font-bold tracking-[0.06em] text-ink-soft uppercase">{s.label}</dt>
                   <dd className={cn("order-1 font-display text-maroon", stageEnabled ? "text-xl sm:text-2xl" : "text-4xl")}>{s.value}</dd>
                 </div>
               ))}
@@ -295,7 +295,9 @@ export function About() {
             <div className={cn("about-blocks", stageEnabled ? "mt-4 space-y-4" : "mt-8 space-y-6")}>
               <div className="about-block about-purpose border-l-4 border-gold-deep pl-4">
                 <h3 className={cn("font-accent font-bold tracking-[0.01em] text-burgundy", stageEnabled ? "text-xl sm:text-2xl" : "text-[26px] sm:text-[30px]")}>Purpose of the Bootcamp</h3>
-                <p className="mt-2 font-sans text-[16px] leading-[1.75] text-ink-soft sm:text-[18px] lg:text-[20px] xl:pr-60">{about.purpose}</p>
+                {about.story.map((p) => (
+                  <p key={p} className="mt-2 font-sans text-[15px] leading-relaxed text-ink-soft sm:text-base">{p}</p>
+                ))}
               </div>
               <div className="about-cta pt-1">
                 <ButtonLink
@@ -303,7 +305,7 @@ export function About() {
                   {...(registration.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   variant="royal"
                 >
-                  Register Now{" "}
+                  {registration.externalUrl ? "Register Now" : "Opening Soon"}{" "}
                   {registration.externalUrl ? (
                     <ExternalLink size={16} aria-hidden="true" />
                   ) : (

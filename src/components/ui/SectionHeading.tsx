@@ -35,9 +35,12 @@ export function SectionHeading({
       {eyebrow && (
         <p
           className={cn(
-            "sh-eyebrow font-accent text-xs font-bold tracking-[0.42em] uppercase sm:text-sm",
-            titleInBeat ? "mb-1" : "mb-3",
-            light ? "text-gold" : "text-terracotta",
+            "sh-eyebrow",
+            // The big title only plays during the transition, so the section's plain name takes its place afterwards
+            titleInBeat
+              ? "mb-1 font-heading text-[clamp(1.6rem,2.8vw,2.4rem)] leading-tight"
+              : "mb-3 font-accent text-xs font-bold tracking-[0.42em] uppercase sm:text-sm",
+            light ? "text-gold" : titleInBeat ? "text-maroon" : "text-terracotta",
           )}
         >
           {eyebrow}

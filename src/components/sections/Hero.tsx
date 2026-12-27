@@ -12,6 +12,9 @@ import { artwork } from "@/data/artwork";
 import { ScallopBand, Sparkle } from "@/components/illustrations/Ornaments";
 import { HangingLamp } from "@/components/illustrations/HangingLamp";
 import { TitleLogo } from "@/components/ui/TitleLogo";
+import { Countdown } from "@/components/ui/Countdown";
+import { ButtonLink } from "@/components/ui/Button";
+import { eventInfo, registration } from "@/data/event";
 import { inkReveal } from "@/lib/animations";
 import { WindGusts } from "@/components/animation/WindGusts";
 
@@ -63,6 +66,7 @@ export function Hero() {
         .fromTo(".hero-flora", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 1.3, stagger: 0.1 }, 0.4)
         .fromTo(".hero-cloud-l", { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 2, ease: "power2.out" }, 0.4)
         .fromTo(".hero-cloud-r", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 2, ease: "power2.out" }, 0.5)
+        .fromTo(".hero-info", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9 }, 1.1)
         .fromTo(".hero-ensemble", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.3 }, 0.6)
         .fromTo(".hero-peek", { opacity: 0, yPercent: 55, rotate: -4 }, { opacity: 1, yPercent: 0, rotate: 0, duration: 0.9, ease: "back.out(2.2)" }, 1.75);
     },
@@ -210,6 +214,22 @@ export function Hero() {
             <ArtImage name="cloud1" sizes="360px" className="cloud-drift cloud-drift-alt w-full -scale-x-100" />
           </span>
         </h1>
+
+        {/* The essentials: when, where, who, and the way in */}
+        <div className="hero-info hero-anim mt-3 flex flex-col items-center gap-2 lg:mt-[min(1rem,1.5svh)]">
+          <p className="font-heading text-lg leading-tight text-maroon sm:text-2xl">
+            {eventInfo.dateLabel} <span aria-hidden="true">·</span> {eventInfo.venueLabel}
+          </p>
+          <p className="text-sm font-medium text-burgundy sm:text-base">{eventInfo.audience}</p>
+          <Countdown />
+          <ButtonLink
+            href={registration.externalUrl || "#register"}
+            {...(registration.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="mt-1"
+          >
+            {registration.externalUrl ? "Register Now" : "Opening Soon"}
+          </ButtonLink>
+        </div>
       </div>
 
       {/* spacer keeps illustrations clear on small screens */}

@@ -51,7 +51,7 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <p className="px-4 pb-4 text-xs leading-relaxed text-ink-soft sm:px-6 sm:pb-6 sm:text-base">{a}</p>
+            <p className="px-4 pb-4 text-sm leading-relaxed text-ink-soft sm:px-6 sm:pb-6 sm:text-base">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -100,7 +100,7 @@ export function FAQ() {
             titleInBeat={stageEnabled}
             subtitle="Everything you need to know before you arrive. Still curious? Reach out to us through the contact details below."
             align="left"
-            className="[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-sub]:max-md:mt-2 [&_.sh-sub]:max-md:text-xs"
+            className="[&_.sh-title]:max-md:text-[1.7rem] [&_.sh-eyebrow]:max-md:mb-1 [&_.sh-divider]:max-md:mt-1.5 [&_.sh-divider]:max-md:h-6 [&_.sh-sub]:max-md:mt-2 [&_.sh-sub]:max-md:text-sm"
           />
           <div className="mt-6 hidden items-end gap-4 lg:flex">
             <LampBracket className="shrink-0" />

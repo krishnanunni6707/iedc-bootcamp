@@ -1,4 +1,4 @@
-import { Boxes, BrainCircuit, Hammer, Lightbulb, LineChart, Mic2, Network, Rocket, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
+import { Boxes, BrainCircuit, Flame, Hammer, Lightbulb, LineChart, Mic2, Music, Network, Rocket, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 
 /** Icons referenced by name from the data files. Add new ones here. */
 export const iconMap: Record<string, LucideIcon> = {
@@ -13,4 +13,6 @@ export const iconMap: Record<string, LucideIcon> = {
   Boxes,
   Network,
   LineChart,
+  Music,
+  Flame,
 };

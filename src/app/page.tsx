@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IntroExperience } from "@/components/intro/IntroExperience";
 import { ScreenLoader } from "@/components/ui/ScreenLoader";
 import { AmbientSoundButton } from "@/components/ui/AmbientSoundButton";
@@ -13,27 +14,29 @@ import { Schedule } from "@/components/sections/Schedule";
 import { Speakers } from "@/components/sections/Speakers";
 import { Sponsors } from "@/components/sections/Sponsors";
 import { Registration } from "@/components/sections/Registration";
-import { Team } from "@/components/sections/Team";
+import { Gallery } from "@/components/sections/Gallery";
 import { Venue } from "@/components/sections/Venue";
 import { FAQ } from "@/components/sections/FAQ";
 import { Contact } from "@/components/sections/Contact";
+import { getGalleryPhotos } from "@/data/gallery";
 import { SCENES } from "@/data/scenes";
 
 export default function Home() {
-  const stageScenes = [
-    { config: SCENES[0], node: <Hero /> },
-    { config: SCENES[1], node: <About /> },
-    { config: SCENES[2], node: <Experience /> },
-    { config: SCENES[3], node: <Schedule /> },
-    { config: SCENES[4], node: <Speakers /> },
-    { config: SCENES[5], node: <Sponsors /> },
-    { config: SCENES[6], node: <Registration /> },
-    { config: SCENES[7], node: <Team /> },
-    { config: SCENES[8], node: <Venue /> },
-    { config: SCENES[9], node: <FAQ /> },
-    { config: SCENES[10], node: <Contact /> },
-    { config: SCENES[11], node: <Footer /> },
-  ];
+  const sections: Record<string, ReactNode> = {
+    home: <Hero />,
+    about: <About />,
+    events: <Experience />,
+    schedule: <Schedule />,
+    speakers: <Speakers />,
+    sponsors: <Sponsors />,
+    register: <Registration />,
+    gallery: <Gallery photos={getGalleryPhotos()} />,
+    venue: <Venue />,
+    faq: <FAQ />,
+    contact: <Contact />,
+    footer: <Footer />,
+  };
+  const stageScenes = SCENES.map((config) => ({ config, node: sections[config.id] }));
 
   return (
     <SmoothScroll>
