@@ -68,8 +68,11 @@ export function setAnchorScrolling(active: boolean, maxMs = 1500) {
 /** Pace of every automatic move between scenes, whether started by the wheel, a swipe or a link */
 export function glideOptions(target: number) {
   const vh = Math.abs(target - (lenis?.scroll ?? window.scrollY)) / window.innerHeight;
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const secPerVh = touch ? TUNING.touchSettleSecPerVh : TUNING.settleSecPerVh;
+  const maxSec = touch ? TUNING.touchSettleMaxSec : TUNING.settleMaxSec;
   return {
-    duration: Math.min(TUNING.settleMaxSec, Math.max(0.7, vh * TUNING.settleSecPerVh)),
+    duration: Math.min(maxSec, Math.max(0.7, vh * secPerVh)),
     easing: (t: number) => 1 - (1 - t) ** 1.3, // near-even pace with a soft landing
   };
 }
