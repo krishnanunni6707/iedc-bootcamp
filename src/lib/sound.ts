@@ -2,8 +2,8 @@
 
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 
-const TUNNEL_AUDIO_SRC = "/assets/audio/tunnel-whoosh.wav";
-const AMBIENT_BG_SRC = "/assets/audio/ambient-bg.mp3";
+const TUNNEL_AUDIO_SRC = "/assets/audio/tunnel-whoosh.mp3";
+const AMBIENT_BG_SRC = "/assets/audio/ambient-bg-96k.mp3";
 const AMBIENT_TARGET_VOL = 0.56;
 
 let audioCtx: AudioContext | null = null;
@@ -12,6 +12,7 @@ let noiseBuf: AudioBuffer | null = null;
 let tunnelBuf: AudioBuffer | null = null;
 let windBuf: AudioBuffer | null = null;
 let preloadPromise: Promise<void> | null = null;
+let ambientPromise: Promise<void> | null = null;
 let audioAssetsReady = false;
 const audioReadyListeners = new Set<() => void>();
 
@@ -22,7 +23,15 @@ let activeWindSrc: AudioBufferSourceNode | null = null;
 let activeWindGain: GainNode | null = null;
 let windStopTimer: ReturnType<typeof setTimeout> | null = null;
 
-let userMutedAmbient = false;
+const MUTE_KEY = "iedc-sound-off";
+const readMuted = () => {
+  try {
+    return typeof window !== "undefined" && sessionStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+let userMutedAmbient = readMuted();
 let ambientGestureBound = false;
 const ambientListeners = new Set<() => void>();
 let lastLandMs = 0;
@@ -123,10 +132,27 @@ export function subscribeAudioReady(listener: () => void) {
   };
 }
 
-/**
- * Fetches and decodes both tunnel-whoosh.wav and seamless wind ambient-bg.mp3 upfront
- * so clicking "Enter" plays audio with zero network or decode delay.
- */
+async function loadBuf(url: string): Promise<AudioBuffer | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    // A real AudioContext starts the audio device and blocks the page; decoding does not need one
+    return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await res.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/** Loads the wind loop on demand: it is only heard after "Enter", so it must not hold up the first load. */
+function loadAmbient(ctx: AudioContext): Promise<void> {
+  ambientPromise ??= loadBuf(AMBIENT_BG_SRC).then((buf) => {
+    if (buf) windBuf = makeSeamlessLoopBuffer(ctx, buf);
+    else ambientPromise = null; // allow a retry after a failed download
+  });
+  return ambientPromise;
+}
+
+/** Fetches and decodes the tunnel sound upfront so clicking "Enter" plays it with no delay. */
 export function preloadAllAudio(): Promise<void> {
   if (typeof window === "undefined" || prefersReducedMotion()) {
     audioAssetsReady = true;
@@ -134,34 +160,11 @@ export function preloadAllAudio(): Promise<void> {
   }
   if (preloadPromise) return preloadPromise;
 
-  const ctx = getAudioContext();
-  if (!ctx) {
+  preloadPromise = loadBuf(TUNNEL_AUDIO_SRC).then((buf) => {
+    if (buf) tunnelBuf = buf;
     audioAssetsReady = true;
-    return Promise.resolve();
-  }
-
-  const loadBuf = async (url: string): Promise<AudioBuffer | null> => {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const ab = await res.arrayBuffer();
-      return await ctx.decodeAudioData(ab);
-    } catch {
-      return null;
-    }
-  };
-
-  preloadPromise = Promise.all([loadBuf(TUNNEL_AUDIO_SRC), loadBuf(AMBIENT_BG_SRC)])
-    .then(([tBuf, wBuf]) => {
-      if (tBuf) tunnelBuf = tBuf;
-      if (wBuf) windBuf = makeSeamlessLoopBuffer(ctx, wBuf);
-      audioAssetsReady = true;
-      audioReadyListeners.forEach((l) => l());
-    })
-    .catch(() => {
-      audioAssetsReady = true;
-      audioReadyListeners.forEach((l) => l());
-    });
+    audioReadyListeners.forEach((l) => l());
+  });
 
   return preloadPromise;
 }
@@ -191,7 +194,9 @@ export function stopTunnelSound() {
 export function playTunnelSound() {
   if (typeof window === "undefined" || prefersReducedMotion()) return;
   const ctx = getAudioContext();
-  if (!ctx || !tunnelBuf) return;
+  if (!ctx) return;
+  void loadAmbient(ctx); // ready by the time the flight crossfades into the wind
+  if (!tunnelBuf) return;
 
   const startIt = () => {
     stopTunnelSound();
@@ -304,7 +309,7 @@ function startWindAudio(fadeSec = 0.3) {
   };
 
   if (!windBuf) {
-    void preloadAllAudio().then(() => {
+    void loadAmbient(ctx).then(() => {
       if (ctx.state === "running") begin();
     });
     return;
@@ -378,11 +383,16 @@ export function initAmbientBackgroundSound() {
     startWindAudio(0.35);
     return;
   }
+  // Browsers that allow autoplay report "running" a moment after the context is created
+  ctx?.addEventListener("statechange", () => {
+    // After a tap it is the gesture handler below that decides, since a tap on the menu must stay silent
+    if (ctx.state === "running" && !activeWindSrc && !navigator.userActivation?.hasBeenActive) startWindAudio(0.35);
+  }, { once: true });
 
   if (!ambientGestureBound) {
     ambientGestureBound = true;
     const onGesture = (e: Event) => {
-      if ((e.target as HTMLElement | null)?.closest?.("[data-ambient-toggle]")) return;
+      if ((e.target as HTMLElement | null)?.closest?.("[data-ambient-toggle], [data-site-menu]")) return;
       void unlockAudioNow().then(() => {
         if (!userMutedAmbient && !activeWindSrc) startWindAudio(0.3);
       });
@@ -398,6 +408,9 @@ export function initAmbientBackgroundSound() {
 
 /** Toggles the continuous background wind sound ON / OFF with a smooth ~300ms fade. */
 export function toggleAmbientSound() {
+  try {
+    sessionStorage.setItem(MUTE_KEY, userMutedAmbient ? "0" : "1");
+  } catch {}
   if (!userMutedAmbient) {
     userMutedAmbient = true;
     emitAmbient();

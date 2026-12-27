@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { useSectionScroll } from "@/components/animation/ScrollController";
 import { useSceneState } from "@/hooks/useSceneState";
@@ -38,7 +38,7 @@ export function Footer() {
     >
       <div
         data-flow-track={stageEnabled ? "footer" : undefined}
-        className={cn(stageEnabled && "flex min-h-full flex-col justify-end pb-12 sm:pb-0")}
+        className={cn(stageEnabled && "flex min-h-full flex-col justify-end")}
       >
       {/* painted fort panorama rising out of the parchment; its border band leads into the maroon footer */}
       <div aria-hidden="true" className="relative -mb-px h-[clamp(56px,10vw,210px)] shrink-0 overflow-hidden">
@@ -53,7 +53,7 @@ export function Footer() {
           />
         </div>
       </div>
-      <div className={cn("bg-maroon-silk relative pt-4 sm:pt-6", stageEnabled ? "pb-6" : "pb-10")}>
+      <div className={cn("bg-maroon-silk relative pt-4 sm:pt-6", stageEnabled ? "pb-14 sm:pb-6" : "pb-10")}>
         <Mandala className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] opacity-15" color="#F9B900" />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="footer-title text-center">
@@ -64,7 +64,7 @@ export function Footer() {
 
           <div className={cn("grid lg:grid-cols-4", stageEnabled ? "mt-4 grid-cols-2 gap-4 sm:mt-5 sm:gap-6" : "mt-14 gap-10 sm:grid-cols-2")}>
             <div className="footer-col">
-              <Logo light className="h-9 sm:h-12" />
+              <Logo light className="h-11 sm:h-14" />
               <p className="mt-2.5 text-xs leading-relaxed text-cream/75 sm:mt-4 sm:text-sm">
                 Innovation and Entrepreneurship Development Centre, {eventInfo.institution}.
               </p>
@@ -87,10 +87,6 @@ export function Footer() {
                 <li className="flex min-w-0 gap-2 sm:gap-2.5">
                   <Mail size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
                   <a href={`mailto:${contact.email}`} className="break-all hover:text-gold sm:break-normal">{contact.email}</a>
-                </li>
-                <li className="flex gap-2 sm:gap-2.5">
-                  <Phone size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
-                  <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gold">{contact.phone}</a>
                 </li>
                 <li className="flex gap-2 sm:gap-2.5">
                   <MapPin size={14} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
@@ -121,7 +117,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer-bottom mt-6 flex flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/80 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
+          <div className="footer-bottom mt-6 flex sm:pr-14 flex-col items-center justify-between gap-2 border-t border-gold/25 pt-4 text-[11px] text-cream/80 sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6 sm:text-xs">
             <p>© {eventInfo.organiser}. All rights reserved.</p>
             <p className="font-accent tracking-[0.2em]">CRAFTED WITH ROYAL CARE</p>
           </div>

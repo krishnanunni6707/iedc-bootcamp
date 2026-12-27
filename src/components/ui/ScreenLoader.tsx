@@ -22,6 +22,9 @@ export function ScreenLoader() {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
 
+    // Hidden by CSS before first paint on reloads (see introBootScript), so there is nothing to run
+    if (document.documentElement.classList.contains("revisit")) return;
+
     if (prefersReducedMotion()) {
       const doneTimer = setTimeout(() => {
         setPct(100);

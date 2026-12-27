@@ -35,10 +35,10 @@ export function Venue() {
       aria-labelledby="venue-title"
       className={cn(
         "bg-cream-paper relative overflow-x-clip",
-        stageEnabled ? "flex h-full flex-col justify-center pb-14 pt-[var(--nav-h)] sm:pb-16" : "pb-[clamp(120px,15vw,270px)] pt-24 sm:pt-32",
+        stageEnabled ? "flex h-full flex-col justify-center-safe pb-14 pt-[var(--nav-h)] sm:pb-16" : "pb-[clamp(120px,15vw,270px)] pt-24 sm:pt-32",
       )}
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-4 px-5 sm:gap-8 sm:px-8 md:grid-cols-2 lg:gap-16">
+      <div data-flow-track={stageEnabled ? "venue" : undefined} className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-4 px-5 sm:gap-8 sm:px-8 md:grid-cols-2 lg:gap-16">
         <div
           data-scene-side={stageEnabled ? "left" : undefined}
           className={cn("venue-info", !stageEnabled && "lg:sticky lg:top-14 lg:self-start")}

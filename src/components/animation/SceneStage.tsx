@@ -23,7 +23,7 @@ import {
   setSceneTargets,
   type SceneFrame,
 } from "@/lib/sceneState";
-import { getLenis, isAnchorScrolling, isScrollLocked, setAnchorScrolling } from "@/lib/scroll";
+import { getLenis, glideOptions, isAnchorScrolling, isSceneJumping, isScrollLocked, setAnchorScrolling } from "@/lib/scroll";
 import { playMascotLandSound } from "@/lib/sound";
 
 export type StageSceneEntry = {
@@ -167,6 +167,17 @@ function resolveSceneTitle(layer: HTMLElement, cfg: SceneConfig): ResolvedTitle 
   };
 }
 
+/** Pixels a flow track must travel so its last row clears the stage; 0 when it already fits. */
+function getFlowOverflow(track: HTMLElement, layer: HTMLElement): number {
+  const container = track.parentElement ?? layer;
+  const cs = window.getComputedStyle(container);
+  const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const over = track.scrollHeight - Math.max(200, (container.clientHeight || window.innerHeight) - padV);
+  if (over <= 8) return 0;
+  // The footer must stop flush with the bottom edge of the screen
+  return layer.dataset.sceneLayer === "footer" ? over : over + 24;
+}
+
 function resolveSceneGroups(layer: HTMLElement, cfg: SceneConfig, mobile: boolean): ResolvedGroup[] {
   const seen = new Set<HTMLElement>();
   const resolved: ResolvedGroup[] = [];
@@ -283,6 +294,105 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
     let lerpTimer: ReturnType<typeof setTimeout> | null = null;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let refreshing = false;
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+    let gliding = false;
+    let touching = false;
+    let lastDir = 1;
+    /** Where the page last came to rest; NaN while leftover wheel momentum may still arrive */
+    let restY = 0;
+    let lastWheel = 0;
+    let lastDelta = 0;
+    let landedAt = -1;
+    /** Per transition, in px: previous scene complete at `hold`, moves between `from` and `to` */
+    let getTransitions: () => { hold: number; from: number; to: number }[] = () => [];
+
+    // A menu or an in-page link can stop the glide without onComplete
+    const isGliding = () => gliding && getLenis()?.isScrolling === "smooth" && !isAnchorScrolling();
+    const glideTo = (target: number) => {
+      const lenis = getLenis();
+      if (!lenis) return;
+      gliding = true;
+      lenis.scrollTo(target, {
+        ...glideOptions(target),
+        onComplete: () => {
+          gliding = false;
+          landedAt = performance.now();
+          restY = landedAt - lastWheel < TUNING.settleIdleMs ? NaN : target;
+        },
+      });
+      armSettle();
+    };
+    const settle = () => {
+      settleTimer = null;
+      const lenis = getLenis();
+      if (!lenis || touching || refreshing) return;
+      if (isGliding() || isScrollLocked() || isAnchorScrolling()) return armSettle();
+      gliding = false;
+      const y = lenis.scroll;
+      const list = getTransitions();
+      const mid = list.find((t) => y > t.from && y < t.to - 2);
+      if (mid) return glideTo(lastDir > 0 ? mid.to : mid.hold);
+      // Moved on from a scene that was already complete (touch, keys): go to the next one
+      const next = list.find((t) => y >= t.hold - 2 && y <= t.from);
+      if (next && restY >= next.hold - 2 && y > restY + 10) return glideTo(next.to);
+      restY = y;
+    };
+    const armSettle = () => {
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, TUNING.settleIdleMs);
+    };
+    const onInput = ({ deltaX, deltaY, event }: { deltaX: number; deltaY: number; event: WheelEvent | TouchEvent }) => {
+      const lenis = getLenis();
+      if (!lenis || deltaY === 0 || event.ctrlKey || isScrollLocked()) return;
+      const wheel = event.type === "wheel";
+      const newGesture = performance.now() - lastWheel > TUNING.settleIdleMs;
+      const push = newGesture || Math.abs(deltaY) > lastDelta * 1.5;
+      if (wheel) {
+        lastWheel = performance.now();
+        lastDelta = Math.abs(deltaY);
+      }
+      const swallow = () => {
+        if (event.cancelable) event.preventDefault();
+        (event as Event & { lenisStopPropagation?: boolean }).lenisStopPropagation = true;
+      };
+      if (isGliding()) {
+        // More notches the same way must neither interrupt the move nor skip a scene
+        if (wheel && Math.sign(deltaY) === lastDir) return swallow();
+        // Turning back takes over from where the page is now
+        gliding = false;
+        lenis.scrollTo(lenis.scroll, { immediate: true });
+      } else if (wheel && newGesture && deltaY > 0 && deltaY >= Math.abs(deltaX) && !isAnchorScrolling()) {
+        const y = lenis.scroll;
+        const next = getTransitions().find((t) => y >= t.hold - 2 && y <= t.from);
+        if (next) {
+          swallow();
+          lastDir = 1;
+          return glideTo(next.to);
+        }
+      }
+      if (push) landedAt = -1;
+      // The fading momentum of the flick that caused the move must not drag the page out of the scene it reached
+      if (wheel && landedAt >= 0 && performance.now() - landedAt < TUNING.momentumMs && Math.sign(deltaY) === lastDir) swallow();
+      armSettle();
+    };
+    const onScroll = (l: { direction: number; velocity: number; isScrolling: boolean | string }) => {
+      if (isGliding()) return;
+      if (l.direction) lastDir = l.direction;
+      // Do not wait for the last crawling pixels of the smooth wheel; native momentum must end by itself
+      if (!settleTimer || l.isScrolling === "native" || Math.abs(l.velocity) > 3) armSettle();
+    };
+    const onTouchStart = () => {
+      touching = true;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      touching = e.touches.length > 0;
+      if (!touching) armSettle();
+    };
+    const offInput = getLenis()?.on("virtual-scroll", onInput);
+    const offScroll = getLenis()?.on("scroll", onScroll);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     const restoreLerp = () => {
       if (lerpTimer) {
@@ -306,6 +416,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       st?.kill();
       tl?.kill();
       restoreLerp();
+      gliding = false;
 
       // Reset prior scroll-scrubbed styles before rebuilding the stage timeline.
       layers.forEach((layer, i) => {
@@ -352,10 +463,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
         if (!cfg.autoFlow || !layers[idx]) return 0;
         const flowTrack = layers[idx]!.querySelector<HTMLElement>("[data-flow-track]");
         if (!flowTrack) return 0;
-        const container = flowTrack.parentElement ?? layers[idx]!;
-        const available = Math.max(200, container.clientHeight || window.innerHeight);
-        const overflow = flowTrack.scrollHeight - available;
-        return overflow > 8 ? ((overflow + 24) / window.innerHeight) * 100 : 0;
+        return (getFlowOverflow(flowTrack, layers[idx]!) / window.innerHeight) * 100;
       });
       const scrollWrappers = Array.from(spacer.querySelectorAll<HTMLElement>("[data-scene-scroll-wrapper]"));
       activeScenes.forEach((cfg, idx) => {
@@ -374,6 +482,9 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
       const master = gsap.timeline({ defaults: { ease: "none" } });
       const segments: Segment[] = [];
+      const sceneStartTimes: number[] = [];
+      /** When scene i is complete, its internal flow included */
+      const holdTimes: number[] = [0];
       const navTargetTimes: number[] = new Array(activeScenes.length).fill(0);
       const pausePoints: PausePoint[] = [];
       const mascotLandPoints: MascotLandPoint[] = [];
@@ -476,6 +587,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
         /* ---------- 2. TITLE-FIRST REVEAL + SEQUENTIAL GROUPS of scene i ---------- */
         const sceneStart = cursor;
+        sceneStartTimes[i] = sceneStart;
         if (currLayer) {
           if (isSilk) {
             master.set(currLayer, { opacity: 0, visibility: "visible", pointerEvents: "auto" }, sceneStart);
@@ -702,7 +814,8 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
               }
             });
 
-            lastLandedT = groupCursor + arriveD;
+            // The minimum piece duration can outlast the slice: wait for the last piece to really land
+            lastLandedT = groupCursor + Math.max(arriveD, staggerStep * (n - 1) + itemDur);
             pausePoints.push({ time: lastLandedT, tag: `${cfg.id}-g${gIdx}` });
             groupCursor += sliceD;
           });
@@ -768,33 +881,27 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
             if (cfg.autoFlow && flowTrack && sceneFlowVh[i] > 0) {
               flowTrack.dataset.stageAnim = "1";
               const flowD = vhDur(sceneFlowVh[i]);
-              const flowStart = groupCursor;
+              const flowStart = Math.max(groupCursor, lastLandedT);
               master.set(flowTrack, { y: 0 }, flowStart);
               master.fromTo(
                 flowTrack,
                 { y: 0 },
                 {
-                  y: () => {
-                    const container = flowTrack.parentElement ?? currLayer;
-                    const cs = window.getComputedStyle(container);
-                    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-                    const avail = Math.max(200, (container.clientHeight || window.innerHeight) - padV);
-                    const over = flowTrack.scrollHeight - avail;
-                    return over > 8 ? -(over + 24) : 0;
-                  },
+                  y: () => -getFlowOverflow(flowTrack, currLayer),
                   ease: "power1.inOut",
                   duration: flowD,
                 },
                 flowStart,
               );
-              groupCursor += flowD;
+              groupCursor = flowStart + flowD;
             }
             // Non-flow scenes land at the settled state where Title + all groups are assembled
             navTargetTimes[i] = lastLandedT;
-            cursor = groupCursor;
+            cursor = Math.max(groupCursor, lastLandedT);
           }
 
-          // Leave the completed section readable for two viewport lengths before the next scene.
+          // Without internal flow the scene is complete as soon as its last piece lands
+          holdTimes[i] = cfg.hasFlow || sceneFlowVh[i] > 0 ? cursor : navTargetTimes[i];
           if (i < activeScenes.length - 1) {
             const endHoldD = vhDur(endHoldVhBase);
             master.to({}, { duration: endHoldD }, cursor);
@@ -818,7 +925,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
 
       const triggerMascotLandImpact = (mascotEl: HTMLElement) => {
         const pop = mascotEl.querySelector<HTMLElement>(".ac-pop");
-        const seat = mascotEl.querySelector<HTMLElement>(".ac-seat");
+        const seat = mascotEl.querySelector<HTMLElement>(".ac-seat > :first-child"); // not .ac-seat: clearProps would wipe its offset
         const puffs = mascotEl.querySelectorAll<HTMLElement>(".ac-smoke-puff");
         if (pop) {
           gsap.killTweensOf(pop);
@@ -878,7 +985,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       };
 
       const handleCrossings = (curT: number, dir: number) => {
-        if (refreshing || isScrollLocked()) {
+        if (refreshing || isScrollLocked() || isSceneJumping()) {
           prevCurT = curT;
           return;
         }
@@ -888,7 +995,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
             if (lastLandedTag !== pt.tag) {
               lastLandedTag = pt.tag;
               triggerMascotLandImpact(pt.el);
-              playMascotLandSound();
+              if (!isAnchorScrolling()) playMascotLandSound(); // links and the menu move silently
             }
           } else if (dir < 0 && prevCurT > pt.time && curT <= pt.time) {
             if (lastLandedTag === pt.tag) lastLandedTag = "";
@@ -978,6 +1085,13 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
         },
       });
 
+      getTransitions = () => {
+        if (!st) return [];
+        const { start, end } = st;
+        const px = (t: number) => start + (t / totalT) * (end - start);
+        return activeScenes.slice(1).map((_, k) => ({ hold: px(holdTimes[k]), from: px(sceneStartTimes[k + 1]), to: px(navTargetTimes[k + 1]) }));
+      };
+
       computeTargets();
       syncFrame(st.progress, 0);
     };
@@ -987,7 +1101,6 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
     window.scrollTo(0, 0);
     getLenis()?.scrollTo(0, { immediate: true });
     buildTimeline();
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
 
     let lastWidth = window.innerWidth;
     let lastHeight = window.innerHeight;
@@ -1003,14 +1116,20 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
           lastHeight = window.innerHeight;
           buildTimeline();
           ScrollTrigger.refresh();
+          armSettle();
         }
       }, 160);
     };
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
-      cancelAnimationFrame(raf);
       if (resizeTimer) clearTimeout(resizeTimer);
+      if (settleTimer) clearTimeout(settleTimer);
+      offInput?.();
+      offScroll?.();
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       restoreLerp();
       window.removeEventListener("resize", onResize);
       ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
@@ -1034,6 +1153,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
     <>
       <main
         ref={stageRef}
+        data-scene-stage
         className="sticky top-0 z-10 h-[100dvh] min-h-dvh w-full overflow-hidden"
         style={{ marginBottom: "-100dvh" }}
       >

@@ -37,7 +37,8 @@ export function LottieAccent({
     let st: ScrollTrigger | null = null;
     let cancelled = false;
 
-    import("lottie-web").then((mod) => {
+    // SVG-only build: no expressions or effects, about half the size
+    import("lottie-web/build/player/lottie_light").then((mod) => {
       if (cancelled || !hostRef.current) return;
       const lottie = mod.default;
       anim = lottie.loadAnimation({

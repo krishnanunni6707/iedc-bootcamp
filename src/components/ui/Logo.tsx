@@ -33,6 +33,8 @@ export function Logo({ className, light = false }: { className?: string; light?:
       ref={img}
       src={light ? eventInfo.logo.lightSrc : eventInfo.logo.src}
       alt={eventInfo.logo.alt}
+      width={198}
+      height={256}
       className={cn("h-10 w-auto object-contain", className)}
       onError={() => setFailed(true)}
     />
