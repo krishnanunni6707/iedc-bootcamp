@@ -6,9 +6,9 @@ export const eventInfo = {
   organiser: "IEDC ASIET",
   institution: "Adi Shankara Institute of Engineering and Technology",
   tagline: ["Learn", "Build", "Innovate"],
-  dateLabel: "16 January 2027",
+  dateLabel: "23 January 2027",
   /** Countdown target: participant entry opens (India time) */
-  startsAt: "2027-01-16T17:00:00+05:30",
+  startsAt: "2027-01-23T17:00:00+05:30",
   audience: "Exclusively for first-year students of ASIET",
   venueLabel: "ASIET Campus, Kalady",
   logo: {
@@ -21,7 +21,9 @@ export const eventInfo = {
 export const registration = {
   /** "open" | "soon" | "closed" — drives the status badge */
   status: "soon" as "open" | "soon" | "closed",
-  statusNote: "Registrations open soon. Seats are limited.",
+  fee: "₹499",
+  idNote: "Keep your valid college ID in hand.",
+  statusNote: "Seats are limited.",
   /**
    * Registration form link (Google Form, Makemypass, …). The "Register Now" buttons open it
    * in a new tab. Leave empty until the link is ready — the button shows as "coming soon".

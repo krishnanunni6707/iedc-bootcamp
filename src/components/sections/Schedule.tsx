@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Coffee, Compass, Map, Mic, Music, Sparkles, Trophy, Users } from "lucide-react";
+import { Compass, Map, Mic, Music, Sparkles, Trophy, Users } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { drawStrokes } from "@/lib/animations";
 import { useSectionScroll } from "@/components/animation/ScrollController";
@@ -74,12 +74,6 @@ const SCHEDULE_ORBITS: OrbitTimelineYear[] = [
         title: "Entrepreneurship Prize Pool Game",
         description: "Team challenge: play your strategy at dawn and compete for the prize pool.",
       },
-      {
-        date: "Morning",
-        icon: <Coffee />,
-        title: "Royal Breakfast",
-        description: "Gather together after the overnight journey for a refreshing morning breakfast.",
-      },
     ],
   },
 ];
@@ -149,7 +143,7 @@ export function Schedule() {
             )}
           />
           <p className="sh-sub mt-1.5 text-sm leading-relaxed text-ink-soft sm:text-base">
-            {eventInfo.dateLabel}, from evening entry to breakfast.
+            {eventInfo.dateLabel}, from evening entry to dawn.
           </p>
           <ol className="schedule-list mt-3 w-full max-w-md divide-y divide-gold-deep/30 text-left">
             {SCHEDULE_ORBITS.flatMap((o) => o.events).map((e) => (
