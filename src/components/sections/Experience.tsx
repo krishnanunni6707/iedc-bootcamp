@@ -140,7 +140,16 @@ export function Experience() {
             )}
           >
             {experiences.map((e, i) => (
-              <div key={e.title} className="exp-cell max-xl:last:odd:col-span-full max-xl:last:odd:mx-auto max-xl:last:odd:w-1/2">
+              <div
+                key={e.title}
+                className={cn(
+                  "exp-cell",
+                  // Without the stage, phones show one column, where a half-width last card looks odd
+                  stageEnabled
+                    ? "max-xl:last:odd:col-span-full max-xl:last:odd:mx-auto max-xl:last:odd:w-1/2"
+                    : "sm:max-xl:last:odd:col-span-full sm:max-xl:last:odd:mx-auto sm:max-xl:last:odd:w-1/2",
+                )}
+              >
                 <FeatureCard title={e.title} description={e.description} Icon={iconMap[e.icon]} index={i} />
               </div>
             ))}

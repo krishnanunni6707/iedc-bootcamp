@@ -250,12 +250,12 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
     return () => mq.removeEventListener("change", sync);
   }, [reduced]);
 
-  // Cancel anchor suppression if user takes manual wheel/touch control
+  // Cancel anchor suppression if user takes manual wheel control; swipes are ignored until the move ends
   useEffect(() => {
     const lenis = getLenis();
     if (!lenis) return;
-    return lenis.on("virtual-scroll", () => {
-      if (isAnchorScrolling()) setAnchorScrolling(false);
+    return lenis.on("virtual-scroll", ({ event }: { event: WheelEvent | TouchEvent }) => {
+      if (event.type === "wheel" && isAnchorScrolling()) setAnchorScrolling(false);
     });
   }, [introDone]);
 
@@ -341,27 +341,71 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       if (settleTimer) clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, TUNING.settleIdleMs);
     };
+    /**
+     * One finger gesture: "ignore" does nothing (a move is playing or this swipe already started one),
+     * "drag" scrolls inside a section taller than the screen, "native" is left to the browser.
+     */
+    let swipe: { mode: "pending" | "ignore" | "drag" | "native"; x: number; y: number; at: number; speed: number; lo: number; hi: number } | null = null;
+    const clampSwipe = (y: number) => Math.max(swipe!.lo, Math.min(swipe!.hi, y));
+    const onSwipe = (event: TouchEvent, lenis: NonNullable<ReturnType<typeof getLenis>>) => {
+      if (event.type === "touchstart" || !swipe) return;
+      if (event.touches.length > 1) swipe.mode = "native"; // pinch zoom
+      if (swipe.mode === "native") return;
+      (event as Event & { lenisStopPropagation?: boolean }).lenisStopPropagation = true;
+      if (event.type !== "touchmove") return;
+      const { clientX, clientY } = event.touches[0];
+      const dy = swipe.y - clientY;
+      const y = lenis.scroll;
+      if (swipe.mode === "pending") {
+        const dx = Math.abs(swipe.x - clientX);
+        // Sideways, or pull-to-refresh at the very top
+        if (dx > Math.abs(dy) || (dy < 0 && y <= 0)) {
+          swipe.mode = "native";
+          return;
+        }
+      }
+      // Without this the browser scrolls on its own momentum, which nothing can stop
+      if (event.cancelable) event.preventDefault();
+      if (swipe.mode === "pending") {
+        if (Math.abs(dy) < TUNING.swipePx) return;
+        const list = getTransitions();
+        const next = dy > 0 ? list.find((t) => y >= t.hold - 2 && y < t.to - 2) : list.find((t) => y > t.hold + 2 && y <= t.to + 2);
+        if (next) {
+          swipe.mode = "ignore";
+          lastDir = Math.sign(dy);
+          return glideTo(dy > 0 ? next.to : next.hold);
+        }
+        swipe.mode = "drag";
+        swipe.lo = list.findLast((t) => t.to <= y + 2)?.to ?? 0;
+        swipe.hi = list.find((t) => t.hold >= y - 2)?.hold ?? lenis.limit;
+      }
+      if (swipe.mode !== "drag") return;
+      const now = performance.now();
+      swipe.speed = (swipe.speed + dy / Math.max(1, now - swipe.at)) / 2;
+      swipe.at = now;
+      swipe.y = clientY;
+      lenis.scrollTo(clampSwipe(y + dy), { immediate: true });
+    };
     const onInput = ({ deltaX, deltaY, event }: { deltaX: number; deltaY: number; event: WheelEvent | TouchEvent }) => {
       const lenis = getLenis();
-      if (!lenis || deltaY === 0 || event.ctrlKey || isScrollLocked()) return;
-      const wheel = event.type === "wheel";
+      if (!lenis || isScrollLocked()) return;
+      if (event.type !== "wheel") return onSwipe(event as TouchEvent, lenis);
+      if (deltaY === 0 || event.ctrlKey) return;
       const newGesture = performance.now() - lastWheel > TUNING.settleIdleMs;
       const push = newGesture || Math.abs(deltaY) > lastDelta * 1.5;
-      if (wheel) {
-        lastWheel = performance.now();
-        lastDelta = Math.abs(deltaY);
-      }
+      lastWheel = performance.now();
+      lastDelta = Math.abs(deltaY);
       const swallow = () => {
         if (event.cancelable) event.preventDefault();
         (event as Event & { lenisStopPropagation?: boolean }).lenisStopPropagation = true;
       };
       if (isGliding()) {
         // More notches the same way must neither interrupt the move nor skip a scene
-        if (wheel && Math.sign(deltaY) === lastDir) return swallow();
+        if (Math.sign(deltaY) === lastDir) return swallow();
         // Turning back takes over from where the page is now
         gliding = false;
         lenis.scrollTo(lenis.scroll, { immediate: true });
-      } else if (wheel && newGesture && deltaY > 0 && deltaY >= Math.abs(deltaX) && !isAnchorScrolling()) {
+      } else if (newGesture && deltaY > 0 && deltaY >= Math.abs(deltaX) && !isAnchorScrolling()) {
         const y = lenis.scroll;
         const next = getTransitions().find((t) => y >= t.hold - 2 && y <= t.from);
         if (next) {
@@ -372,7 +416,7 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       }
       if (push) landedAt = -1;
       // The fading momentum of the flick that caused the move must not drag the page out of the scene it reached
-      if (wheel && landedAt >= 0 && performance.now() - landedAt < TUNING.momentumMs && Math.sign(deltaY) === lastDir) swallow();
+      if (landedAt >= 0 && performance.now() - landedAt < TUNING.momentumMs && Math.sign(deltaY) === lastDir) swallow();
       armSettle();
     };
     const onScroll = (l: { direction: number; velocity: number; isScrolling: boolean | string }) => {
@@ -381,12 +425,27 @@ export function SceneStage({ scenes }: { scenes: StageSceneEntry[] }) {
       // Do not wait for the last crawling pixels of the smooth wheel; native momentum must end by itself
       if (!settleTimer || l.isScrolling === "native" || Math.abs(l.velocity) > 3) armSettle();
     };
-    const onTouchStart = () => {
+    const onTouchStart = (e: TouchEvent) => {
       touching = true;
+      if (e.touches.length > 1) return;
+      const now = performance.now();
+      const busy = isGliding() || isAnchorScrolling() || (landedAt >= 0 && now - landedAt < TUNING.touchRestMs);
+      const { clientX, clientY } = e.touches[0];
+      // A finger put down stops a rolling flick
+      const lenis = getLenis();
+      if (!busy && lenis?.isScrolling === "smooth") lenis.scrollTo(lenis.scroll, { immediate: true });
+      swipe = { mode: busy ? "ignore" : "pending", x: clientX, y: clientY, at: now, speed: 0, lo: 0, hi: 0 };
     };
     const onTouchEnd = (e: TouchEvent) => {
       touching = e.touches.length > 0;
-      if (!touching) armSettle();
+      if (touching) return;
+      const lenis = getLenis();
+      // A finger that stopped before lifting does not flick
+      if (lenis && swipe?.mode === "drag" && performance.now() - swipe.at < 80) {
+        lenis.scrollTo(clampSwipe(lenis.scroll + swipe.speed * TUNING.flickMs), { lerp: 0.08 });
+      }
+      swipe = null;
+      armSettle();
     };
     const offInput = getLenis()?.on("virtual-scroll", onInput);
     const offScroll = getLenis()?.on("scroll", onScroll);

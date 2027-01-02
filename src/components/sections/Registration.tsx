@@ -77,7 +77,7 @@ export function Registration() {
           ))}
 
           <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[auto_1fr] lg:gap-16">
-            <div data-scene-side={stageEnabled ? "left" : undefined} className={cn("relative mx-auto", stageEnabled && "mb-6 sm:mb-10 lg:mb-0", !stageEnabled && "lg:sticky lg:top-16 lg:self-start")}>
+            <div data-scene-side={stageEnabled ? "left" : undefined} className={cn("relative mx-auto", stageEnabled && "mb-3 sm:mb-10 lg:mb-0", !stageEnabled && "lg:sticky lg:top-16 lg:self-start")}>
               <LottieAccent className="pointer-events-none absolute -inset-6 -z-10 opacity-45" />
               <AnimatedCharacter
                 poses={["mascotQuill", "mascotThumbsUp"]}
@@ -111,7 +111,7 @@ export function Registration() {
               </div>
               <OrnamentalDivider className="sh-divider reg-reveal mx-auto mt-2 h-6 sm:mt-4 sm:h-9 lg:mx-0" light />
               <p className="reg-desc reg-reveal mx-auto mt-2 max-w-xl text-sm leading-relaxed text-cream/85 sm:mt-5 sm:text-base lg:mx-0">
-                {eventInfo.audience}. {eventInfo.dateLabel}, {eventInfo.venueLabel}. {registration.statusNote}
+                {eventInfo.audience}. {eventInfo.dateLabel}, {eventInfo.venueLabel}. Fee: {registration.fee}. {registration.idNote} {registration.statusNote}
               </p>
               <ul className="reg-perks reg-reveal mx-auto mt-3 grid max-w-xl grid-cols-2 gap-x-3 gap-y-2 text-left text-sm sm:mt-6 sm:gap-2.5 sm:text-base lg:mx-0">
                 {registration.perks.map((p) => (

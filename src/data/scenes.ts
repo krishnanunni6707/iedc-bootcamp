@@ -66,6 +66,15 @@ export const TUNING = {
   settleIdleMs: 160,
   settleSecPerVh: 1.5,
   settleMaxSec: 3.8,
+  /** The same pace on touch screens */
+  touchSettleSecPerVh: 2,
+  touchSettleMaxSec: 5,
+  /** After a move lands, swipes stay ignored until its last pieces have settled */
+  touchRestMs: 600,
+  /** Finger travel that counts as a swipe */
+  swipePx: 12,
+  /** How far a flick inside a tall section keeps rolling, in ms of its speed */
+  flickMs: 250,
   /** Menu jump to a distant scene: one side of the cross-fade */
   jumpFadeMs: 420,
   /** How long after a finished move leftover trackpad momentum is ignored */
