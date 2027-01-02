@@ -20,7 +20,7 @@ export const eventInfo = {
 
 export const registration = {
   /** "open" | "soon" | "closed" — drives the status badge */
-  status: "soon" as "open" | "soon" | "closed",
+  status: "open" as "open" | "soon" | "closed",
   fee: "₹499",
   idNote: "Keep your valid college ID in hand.",
   statusNote: "Seats are limited.",
@@ -28,7 +28,7 @@ export const registration = {
    * Registration form link (Google Form, Makemypass, …). The "Register Now" buttons open it
    * in a new tab. Leave empty until the link is ready — the button shows as "coming soon".
    */
-  externalUrl: "",
+  externalUrl: "https://iedc.adishankara.ac.in/events/iedc-bootcamp-2027/register",
   perks: [
     "Certificate of participation",
     "Mentorship from industry experts",
